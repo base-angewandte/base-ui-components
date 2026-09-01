@@ -367,7 +367,23 @@ export default {
       }
       return null;
     },
-
+    /**
+     * determine if the value was set in x-attrs or fieldProps to not overwrite the default
+     * @returns {boolean|undefined}
+     */
+    fieldIsSortable() {
+      // if x-attrs value is set - return this value (as also specified in props `fieldProps` description
+      // x-attrs have priority over fieldProps)
+      if (typeof this.formFieldXAttrs.sortable === 'boolean') {
+        return this.formFieldXAttrs.sortable;
+      }
+      // if fieldProps property is set - return that value
+      if (typeof this.fieldProps.sortable === 'boolean') {
+        return !!this.fieldProps.sortable;
+      }
+      // otherwise set sortable undefined so the prop default value will be used
+      return undefined;
+    },
     /**
      * determine if BaseMultilineTextInput has drop down options
      * TODO: currently hardcoded as 'type'
@@ -1109,8 +1125,7 @@ export default {
       :allow-unknown-entries="formFieldXAttrs.allow_unknown_entries
         || !!fieldProps.allowUnknownEntries"
       :draggable="!!fieldProps.draggable || !isChipsSingleSelect"
-      :sortable="formFieldXAttrs.sortable
-        || !!fieldProps.sortable"
+      :sortable="fieldIsSortable"
       :is-loading="autocompleteLoading"
       :sort-text="fieldProps.sortText || sortText"
       :sort-name="fieldProps.sortName || isContributorOrEquivalent"
