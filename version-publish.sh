@@ -14,7 +14,7 @@ git pull --rebase
 git checkout main &&
 # pull first in case there are commits by somebody else
 git pull --rebase &&
-git merge develop &&
+git merge --no-edit develop &&
 git push &&
 git tag $PACKAGE_VERSION &&
 git push --tags &&
@@ -31,7 +31,7 @@ npm publish &&
 git checkout gh-pages &&
 # pull first in case there are new version made by somebody else
 git pull --rebase &&
-git merge main &&
+git merge --no-edit main &&
 # remove components folder before building so removed components dont remain in the build
 rm -rf docs/components &&
 npm run styleguide:build &&
