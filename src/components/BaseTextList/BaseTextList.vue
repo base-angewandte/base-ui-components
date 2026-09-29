@@ -150,6 +150,14 @@ export default {
       type: Boolean,
       default: false,
     },
+    /**
+     * Items in arrays of objects (other than chips) are rendered with a `{separator}{space}` between single values.
+     *  specify a custom separator here. Could be plain string or an HTML character entity.
+     */
+    separator: {
+      type: String,
+      default: ',',
+    },
   },
   setup() {
     /** INTERNATIONALIZATION */
@@ -240,6 +248,7 @@ export default {
           :label-margin-bottom="labelMarginBottom"
           :list-type="listType"
           :render-label-as="renderLabelAs"
+          :separator="separator"
           :style="{ '--columns': cols }"
           :interpret-text-as-html="interpretTextAsHtml" />
       </template>
@@ -305,7 +314,7 @@ export default {
                 <!-- add directly after to avoid additional spaces - if this
                   is separated there will be a space between link and comma -->
                 <!-- eslint-disable-next-line max-len -->
-              </BaseLink><span :key="`${objectIndex}-space`">{{ item.data.length && objectIndex !== item.data.length - 1 && !item.id ? ',&nbsp;' : '' }}</span>
+              </BaseLink><span :key="`${objectIndex}-space`">{{ item.data.length && objectIndex !== item.data.length - 1 && !item.id ? `${separator}&nbsp;` : '' }}</span>
             </span>
           </div>
         </template>
