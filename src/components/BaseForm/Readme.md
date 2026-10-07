@@ -74,6 +74,7 @@ This is a basic (autocomplete functionality not working here) example how a form
           },
           contributors: {
             sortText: 'Sorting text from fieldProps',
+            required: true,
           },
           type: {
             invalid: true,
@@ -206,7 +207,6 @@ export default {
                 additionalProperties: false,
               },
               title: 'Beteiligung (chips-below) (required)',
-              required: true,
               'x-attrs': {
                 field_type: 'chips-below',
                 placeholder: 'Beteiligung eintragen',
