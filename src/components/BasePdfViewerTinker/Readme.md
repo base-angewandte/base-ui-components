@@ -16,3 +16,47 @@
 }
 </style>
 ```
+
+### Error UI
+
+```vue live
+<template>
+  <div class="container">
+    <BasePdfViewerTinker
+      src="/base-ui-components/files/non-existing-file.pdf"
+      :additionalInfo="['Taken from https://file-examples.com']"
+    />
+  </div>
+</template>
+
+<style lang="scss" scoped>
+.container {
+  height: 300px;
+}
+</style>
+```
+
+### Custom error handler
+
+```vue live
+<template>
+  <div class="container">
+    <BasePdfViewerTinker
+      src="/base-ui-components/files/non-existing-file.pdf"
+      :additionalInfo="['Taken from https://file-examples.com']"
+    >
+      <template #error="{ filename, error, additionalInfo }">
+        <h3>Error Slot Demo</h3>
+        <p>Loading {{ filename }} encountered the following error: {{error}}</p>
+        <p>Additional infos: {{ additionalInfo.join('//') }}</p>
+      </template>
+    </BasePdfViewerTinker>
+  </div>
+</template>
+
+<style lang="scss" scoped>
+.container {
+  height: 300px;
+}
+</style>
+```
