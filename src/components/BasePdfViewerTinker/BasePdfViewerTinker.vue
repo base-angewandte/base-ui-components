@@ -54,11 +54,10 @@ const plugins = [
       Loading PDF Engine…
     </div>
 
-    <div
+    <BasePdfViewerError
       v-else-if="error"
-      class="fill-parent">
-      Unable to load PDF engine: {{ error.message }}
-    </div>
+      class="fill-parent"
+      :error="`Unable to load PDF engine: ${error.message}`" />
 
     <!-- 3. Wrap your UI with the <EmbedPDF> provider -->
     <EmbedPDF
@@ -70,12 +69,10 @@ const plugins = [
         v-if="activeDocumentId"
         v-slot="{ isLoaded, isError, documentState }"
         :document-id="activeDocumentId">
-        <div
+        <BasePdfViewerError
           v-if="isError"
           class="fill-parent"
-          role="alert">
-          Unable to load PDF: {{ documentState.error }}
-        </div>
+          :error="`Unable to load PDF: ${documentState.error}`" />
         <Viewport
           v-else-if="isLoaded"
           :document-id="activeDocumentId"
