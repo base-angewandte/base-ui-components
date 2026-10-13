@@ -1,5 +1,7 @@
 <script setup>
 import { computed } from "vue";
+import BaseLoader from "@/components/BaseLoader/BaseLoader.vue";
+import BasePdfViewerError from "./BasePdfViewerError.vue";
 
 import { usePdfiumEngine } from "@embedpdf/engines/vue";
 import { EmbedPDF } from "@embedpdf/core/vue";
