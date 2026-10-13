@@ -5,10 +5,7 @@
   <div class="container">
     <BasePdfViewerTinker
       src="/base-ui-components/files/file-sample_150kB.pdf"
-  <BasePdfViewerTinker
-    src="/base-ui-components/files/file-sample_150kB.pdf"
-    class="pdf-example"
-  />
+      :additionalInfo="['Taken from https://file-examples.com']"
     />
   </div>
 </template>

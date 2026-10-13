@@ -1,4 +1,6 @@
 <script setup>
+import { computed } from "vue";
+
 import { usePdfiumEngine } from "@embedpdf/engines/vue";
 import { EmbedPDF } from "@embedpdf/core/vue";
 import { createPluginRegistration } from "@embedpdf/core";
@@ -26,6 +28,15 @@ const props = defineProps({
     type: String,
     default: "",
   },
+
+  /**
+   * additional info text below file name shown
+   * in the case of an error
+   */
+  additionalInfo: {
+    type: Array,
+    default: () => [],
+  },
 });
 
 // 1. Initialize the engine with the Vue composable
@@ -44,6 +55,8 @@ const plugins = [
   }),
   createPluginRegistration(RenderPluginPackage),
 ];
+
+const filename = computed(() => props.src?.split("/").pop());
 </script>
 
 <template>
@@ -57,7 +70,9 @@ const plugins = [
     <BasePdfViewerError
       v-else-if="error"
       class="fill-parent"
-      :error="`Unable to load PDF engine: ${error.message}`" />
+      :title="filename"
+      :additional-info="props.additionalInfo"
+      error="The PDF couldn't be opened in the PDF-viewer" />
 
     <!-- 3. Wrap your UI with the <EmbedPDF> provider -->
     <EmbedPDF
@@ -67,12 +82,14 @@ const plugins = [
       :plugins="plugins">
       <DocumentContent
         v-if="activeDocumentId"
-        v-slot="{ isLoaded, isError, documentState }"
+        v-slot="{ isLoaded, isError }"
         :document-id="activeDocumentId">
         <BasePdfViewerError
           v-if="isError"
           class="fill-parent"
-          :error="`Unable to load PDF: ${documentState.error}`" />
+          :title="filename"
+          :additional-info="props.additionalInfo"
+          error="The PDF couldn't be opened in the PDF-viewer" />
         <div
           v-else-if="!isLoaded"
           class="fill-parent">
