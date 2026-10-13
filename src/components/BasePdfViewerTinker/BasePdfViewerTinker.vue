@@ -51,7 +51,7 @@ const plugins = [
     <div
       v-if="isLoading || !engine"
       class="fill-parent">
-      Loading PDF Engine…
+      <BaseLoader style="top: 50%" />
     </div>
 
     <BasePdfViewerError
@@ -73,8 +73,13 @@ const plugins = [
           v-if="isError"
           class="fill-parent"
           :error="`Unable to load PDF: ${documentState.error}`" />
+        <div
+          v-else-if="!isLoaded"
+          class="fill-parent">
+          <BaseLoader style="top: 50%" />
+        </div>
         <Viewport
-          v-else-if="isLoaded"
+          v-else
           :document-id="activeDocumentId"
           class="fill-parent">
           <!--^ Viewport is the element that contains the pages. embedPDF adds 
