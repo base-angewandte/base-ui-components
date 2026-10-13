@@ -3,11 +3,10 @@ import { computed } from "vue";
 import BaseLoader from "@/components/BaseLoader/BaseLoader.vue";
 import BasePdfViewerError from "./BasePdfViewerError.vue";
 
+////// #region EmbedPDF
 import { usePdfiumEngine } from "@embedpdf/engines/vue";
 import { EmbedPDF } from "@embedpdf/core/vue";
 import { createPluginRegistration } from "@embedpdf/core";
-
-// Import the essential plugins
 import { ViewportPluginPackage, Viewport } from "@embedpdf/plugin-viewport/vue";
 import { ScrollPluginPackage, Scroller } from "@embedpdf/plugin-scroll/vue";
 import {
@@ -20,6 +19,7 @@ import {
   DocumentContent,
 } from "@embedpdf/plugin-document-manager/vue";
 import { RenderLayer, RenderPluginPackage } from "@embedpdf/plugin-render/vue";
+////// #endregion
 
 const props = defineProps({
   /**
@@ -44,7 +44,7 @@ const props = defineProps({
 // 1. Initialize the engine with the Vue composable
 const { engine, isLoading, error } = usePdfiumEngine();
 
-// 2. Register the plugins you need
+// 2. Register the plugins we need
 const plugins = [
   createPluginRegistration(DocumentManagerPluginPackage, {
     initialDocuments: [{ url: props.src }],
@@ -76,7 +76,7 @@ const filename = computed(() => props.src?.split("/").pop());
       :additional-info="props.additionalInfo"
       error="The PDF couldn't be opened in the PDF-viewer" />
 
-    <!-- 3. Wrap your UI with the <EmbedPDF> provider -->
+    <!-- 3. Wrap our UI with the <EmbedPDF> provider -->
     <EmbedPDF
       v-else
       v-slot="{ activeDocumentId }"
