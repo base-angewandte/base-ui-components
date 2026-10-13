@@ -69,12 +69,19 @@ const filename = computed(() => props.src?.split("/").pop());
       <BaseLoader style="top: 50%" />
     </div>
 
-    <BasePdfViewerError
+    <!--Engine loading error-->
+    <slot 
       v-else-if="error"
-      class="fill-parent"
-      :title="filename"
+      name="error"
+      :filename="filename"
       :additional-info="props.additionalInfo"
-      error="The PDF couldn't be opened in the PDF-viewer" />
+      :error="'The PDF Engine failed to load: ' + error.message">
+      <BasePdfViewerError
+        class="fill-parent"
+        :title="filename"
+        :additional-info="props.additionalInfo"
+        error="The PDF couldn't be opened in the PDF-viewer" />
+    </slot>
 
     <!-- 3. Wrap our UI with the <EmbedPDF> provider -->
     <EmbedPDF
@@ -84,14 +91,23 @@ const filename = computed(() => props.src?.split("/").pop());
       :plugins="plugins">
       <DocumentContent
         v-if="activeDocumentId"
-        v-slot="{ isLoaded, isError }"
+        v-slot="{ isLoaded, isError, documentState }"
         :document-id="activeDocumentId">
-        <BasePdfViewerError
+        <!-- PDF loading error-->
+        <slot
           v-if="isError"
-          class="fill-parent"
-          :title="filename"
+          name="error"
+          :filename="filename"
           :additional-info="props.additionalInfo"
-          error="The PDF couldn't be opened in the PDF-viewer" />
+          :error="'PDF failed to load: ' + documentState.error">
+          <BasePdfViewerError
+            v-if="isError"
+            class="fill-parent"
+            :title="filename"
+            :additional-info="props.additionalInfo"
+            error="The PDF couldn't be opened in the PDF-viewer" />
+        </slot>
+
         <div
           v-else-if="!isLoaded"
           class="fill-parent">
