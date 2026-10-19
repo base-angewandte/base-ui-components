@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import BaseLoader from "@/components/BaseLoader/BaseLoader.vue";
 import BasePdfViewerError from "./BasePdfViewerError.vue";
+import BasePdfZoom from "./BasePdfZoom.vue";
 
 ////// #region EmbedPDF
 import { usePdfiumEngine } from "@embedpdf/engines/vue";
@@ -41,6 +42,9 @@ const props = defineProps({
   },
 });
 
+const minZoom = 2 ** -6;
+const maxZoom = 2 ** 6;
+
 // 1. Initialize the engine with the Vue composable
 const { engine, isLoading, error } = usePdfiumEngine();
 
@@ -54,6 +58,8 @@ const plugins = [
   createPluginRegistration(ZoomPluginPackage, {
     // automatic: the actual document width or the viewport width if it's smaller
     defaultZoomLevel: ZoomMode.Automatic,
+    minZoom,
+    maxZoom,
   }),
   createPluginRegistration(RenderPluginPackage),
 ];
@@ -113,30 +119,37 @@ const filename = computed(() => props.src?.split("/").pop());
           class="fill-parent">
           <BaseLoader style="top: 50%" />
         </div>
-        <Viewport
+        <div
           v-else
-          :document-id="activeDocumentId"
           class="fill-parent">
-          <!--^ Viewport is the element that contains the pages. embedPDF adds 
+          <BasePdfZoom
+            :document-id="activeDocumentId"
+            :min-zoom="minZoom"
+            :max-zoom="maxZoom" />
+          <Viewport
+            :document-id="activeDocumentId"
+            class="fill-parent">
+            <!--^ Viewport is the element that contains the pages. embedPDF adds 
             inline sizes here, so the fill class is redundant, but left here for 
             the sake of clarity and ensurance -->
-          <ZoomGestureWrapper :document-id="activeDocumentId">
-            <Scroller :document-id="activeDocumentId">
-              <template #default="{ page }">
-                <div
-                  :style="{
-                    width: page.width + 'px',
-                    height: page.height + 'px',
-                  }">
-                  <!-- The RenderLayer is responsible for drawing the page -->
-                  <RenderLayer
-                    :document-id="activeDocumentId"
-                    :page-index="page.pageIndex" />
-                </div>
-              </template>
-            </Scroller>
-          </ZoomGestureWrapper>
-        </Viewport>
+            <ZoomGestureWrapper :document-id="activeDocumentId">
+              <Scroller :document-id="activeDocumentId">
+                <template #default="{ page }">
+                  <div
+                    :style="{
+                      width: page.width + 'px',
+                      height: page.height + 'px',
+                    }">
+                    <!-- The RenderLayer is responsible for drawing the page -->
+                    <RenderLayer
+                      :document-id="activeDocumentId"
+                      :page-index="page.pageIndex" />
+                  </div>
+                </template>
+              </Scroller>
+            </ZoomGestureWrapper>
+          </Viewport>
+        </div>
       </DocumentContent>
     </EmbedPDF>
   </div>
