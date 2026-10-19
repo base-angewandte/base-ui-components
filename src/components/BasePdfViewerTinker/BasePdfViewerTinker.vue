@@ -121,11 +121,12 @@ const filename = computed(() => props.src?.split("/").pop());
         </div>
         <div
           v-else
-          class="fill-parent">
+          class="fill-parent new-stacking-context">
           <BasePdfZoom
             :document-id="activeDocumentId"
             :min-zoom="minZoom"
-            :max-zoom="maxZoom" />
+            :max-zoom="maxZoom" 
+            class="float-top-left" />
           <Viewport
             :document-id="activeDocumentId"
             class="fill-parent">
@@ -156,8 +157,26 @@ const filename = computed(() => props.src?.split("/").pop());
 </template>
 
 <style lang="scss" scoped>
+@use "@/styles/variables" as *;
+
 .fill-parent {
   width: 100%;
   height: 100%;
+}
+
+.new-stacking-context {
+    position: relative;
+}
+
+.float-top-left {
+  position: absolute;
+  top: $spacing;
+  left: $spacing;
+  z-index: 1000;
+
+  @media screen and (max-width: $mobile) {
+    top: $spacing-small;
+    left: $spacing-small;
+  }
 }
 </style>
