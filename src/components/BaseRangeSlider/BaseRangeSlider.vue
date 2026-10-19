@@ -31,9 +31,6 @@ const props = defineProps({
   min: {
     type: Number,
     default: 0,
-    validator(val) {
-      return val >= 0;
-    },
   },
   /**
    * specify the max range value
@@ -102,7 +99,7 @@ function countDecimals(number) {
  */
 function stepper(stepSize) {
   let newValue = +currentValue.value + stepSize;
-  if (newValue < props.min) newValue = 0;
+  if (newValue < props.min) newValue = props.min;
   if (newValue > props.max) newValue = props.max;
   currentValue.value = newValue.toFixed(countDecimals(props.step));
 }
