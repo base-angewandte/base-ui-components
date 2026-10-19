@@ -122,6 +122,10 @@ watch(() => props.modelValue, (newValue) => {
  * @param {number} newValue
  */
 watch(() => currentValue.value, (newValue) => {
+  // prevent feedback loop with the other watch
+  // only emit if the change came from within (i.e usage of the slider)
+  if (Number(newValue) === props.modelValue) return; 
+
   emits('update:model-value', Number(newValue));
 }, {});
 </script>
