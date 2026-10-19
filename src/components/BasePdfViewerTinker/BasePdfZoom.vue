@@ -1,0 +1,54 @@
+<script setup>
+import BaseRangeSlider from "@/components/BaseRangeSlider/BaseRangeSlider.vue";
+
+import { useZoom } from "@embedpdf/plugin-zoom/vue";
+
+const props = defineProps({
+  /**
+   * id of the document in embedPDF
+   */
+  documentId: {
+    type: String,
+    default: "",
+  },
+
+  /**
+   * Minimal zoom on the slider. Will be rounded to the nearest exp of 2.
+   */
+  min: {
+    type: Number,
+    default: 2 ** -6,
+  },
+
+  /**
+   * Maximal zoom on the slider. Will be rounded to the nearest exp of 2.
+   */
+  max: {
+    type: Number,
+    default: 2 ** 6,
+  },
+
+  /**
+   * Step width in the log2 space
+   */
+  logStep: {
+    type: Number,
+    default: 0.5,
+  },
+});
+
+// Pass the documentId as a getter function
+const { provides: zoomProvides, state: zoomState } = useZoom(
+  () => props.documentId
+);
+</script>
+
+<template>
+  <BaseRangeSlider
+    v-if="zoomProvides"
+    :min="Math.round(Math.log2(min))"
+    :max="Math.round(Math.log2(max))"
+    :step="logStep"
+    :model-value="Math.log2(zoomState.currentZoomLevel)"
+    @update:model-value="(value) => zoomProvides.requestZoom(2 ** value)" />
+</template>
