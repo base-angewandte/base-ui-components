@@ -198,6 +198,11 @@ watch(() => currentValue.value, (newValue) => {
     @container (width < #{$mobile}) {
         display: none;
     }
+
+    // also hide it if it would be >1/8th of the container height
+    @container(height < #{8 * $row-height-large}) {
+        display: none;
+    }
   }
   
   input[type="range"] {
