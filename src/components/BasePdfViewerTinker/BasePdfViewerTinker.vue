@@ -171,7 +171,7 @@ const filename = computed(() => props.src?.split("/").pop());
     
     // new container context
     // makes this element the reference for container queries in descendants
-    container-type: inline-size;
+    container-type: size;
 }
 
 .float-top-left {

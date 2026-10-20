@@ -56,7 +56,7 @@
 
 <style lang="scss" scoped>
 .container {
-  height: 300px;
+  height: 500px;
 }
 </style>
 ```
