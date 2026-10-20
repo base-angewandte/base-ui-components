@@ -187,13 +187,19 @@ watch(() => currentValue.value, (newValue) => {
   }
 
   input[type="range"] {
-    display: none;
+    display: block;
 
-    @media screen and (min-width: $mobile) {
-      display: block;
+    // hide if the screen isn't wide enough
+    @media screen and (max-width: $mobile) {
+        display: none;
+    }
+
+    // if a container-type is set on an ancestor, hide the slider based on that instead
+    @container (width < #{$mobile}) {
+        display: none;
     }
   }
-
+  
   input[type="range"] {
     background-color: #fff;
     width: 100%;
