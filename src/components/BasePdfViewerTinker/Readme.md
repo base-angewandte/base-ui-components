@@ -1,5 +1,8 @@
 ## Demo
 
+Parse and render PDFs pages.<br>
+See also the implementation in [BaseMediaCarousel](BaseMediaCarousel)
+
 ```vue live
 <template>
   <div class="container">
