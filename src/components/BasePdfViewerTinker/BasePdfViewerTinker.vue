@@ -126,7 +126,7 @@ const filename = computed(() => props.src?.split("/").pop());
             :document-id="activeDocumentId"
             :min-zoom="minZoom"
             :max-zoom="maxZoom" 
-            class="float-top-left box-shadow-with-hover" />
+            class="top-left-matching-viewport box-shadow-with-hover" />
           <Viewport
             :document-id="activeDocumentId"
             class="fill-parent">
@@ -174,16 +174,14 @@ const filename = computed(() => props.src?.split("/").pop());
     container-type: size;
 }
 
-.float-top-left {
+.top-left-matching-viewport {
   position: absolute;
-  top: $spacing;
-  left: $spacing;
-  z-index: 1000;
 
-  @media screen and (max-width: $mobile) {
-    top: $spacing-small;
-    left: $spacing-small;
-  }
+  // align with the automatically added 10px padding 
+  // on the viewport
+  top: 10px; 
+  left: 10px;
+  z-index: 1000;
 }
 
 .box-shadow-with-hover {
