@@ -126,7 +126,7 @@ const filename = computed(() => props.src?.split("/").pop());
             :document-id="activeDocumentId"
             :min-zoom="minZoom"
             :max-zoom="maxZoom" 
-            class="float-top-left" />
+            class="float-top-left box-shadow-with-hover" />
           <Viewport
             :document-id="activeDocumentId"
             class="fill-parent">
@@ -177,6 +177,14 @@ const filename = computed(() => props.src?.split("/").pop());
   @media screen and (max-width: $mobile) {
     top: $spacing-small;
     left: $spacing-small;
+  }
+}
+
+.box-shadow-with-hover {
+  box-shadow: $box-shadow-hov;
+
+  &:hover {
+    box-shadow: $box-shadow-edit;
   }
 }
 </style>
