@@ -6,41 +6,71 @@ See also the implementation in [BaseMediaCarousel](BaseMediaCarousel)
 ```vue live
 <template>
   <div class="container">
-    <BasePdfViewer
-      ref="pdfViewer"
-      :src="pdfSrc"
-      :zoom="zoom" />
+    <BasePdfViewerTinker
+      src="/base-ui-components/files/file-sample_150kB.pdf"
+      :additionalInfo="['Taken from https://file-examples.com']"
+    />
   </div>
 </template>
 
-<script>
-export default {
-  data() {
-    return {
-      pdfSrc: '/base-ui-components/files/file-sample_150kB.pdf',
-      zoom: false,
-    };
-  },
-  methods: {
-    /**
-     * Methods for parent components to control rendering.
-     */
-    stopRendering() {
-      this.$refs.pdfViewer.stopRendering();
-    },
-    resumeRendering() {
-      this.$refs.pdfViewer.resumeRendering();
-    },
-  },
-};
-</script>
+<style lang="scss" scoped>
+.container {
+  height: 600px;
+  background: rgb(240, 240, 240);
+}
+</style>
+```
 
-<style>
-  .container {
-    position: relative;
-    min-height: 20vh;
-    max-height: 50vh;
-    overflow: auto;
-  }
+### Error UI
+
+```vue live
+<template>
+  <div class="container">
+    <BasePdfViewerTinker
+      src="/base-ui-components/files/non-existing-file.pdf"
+      :additionalInfo="['Taken from https://file-examples.com']"
+    />
+  </div>
+</template>
+
+<style lang="scss" scoped>
+.container {
+  height: 300px;
+  background: rgb(240, 240, 240);
+}
+</style>
+```
+
+### Custom error handler
+
+```vue live
+<template>
+  <div class="container">
+    <BasePdfViewerTinker
+      src="/base-ui-components/files/non-existing-file.pdf"
+      :additionalInfo="['Taken from https://file-examples.com']"
+    >
+      <template #error="{ filename, error, additionalInfo }">
+        <h3>Error Slot Demo</h3>
+        <p>
+          Loading {{ filename }} encountered the following error: {{ error }}
+        </p>
+        <p>Additional infos: {{ additionalInfo.join("//") }}</p>
+      </template>
+    </BasePdfViewerTinker>
+  </div>
+</template>
+
+<style lang="scss" scoped>
+.container {
+  height: 300px;
+  background: rgb(240, 240, 240);
+  padding: calc(8rem / 19);
+}
+h3,
+p {
+  background: white;
+  padding: calc(8rem / 19);
+}
 </style>
 ```
