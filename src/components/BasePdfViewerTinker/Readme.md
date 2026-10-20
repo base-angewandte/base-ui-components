@@ -12,7 +12,8 @@
 
 <style lang="scss" scoped>
 .container {
-  height: 300px;
+  height: 600px;
+  background: rgb(240, 240, 240);
 }
 </style>
 ```
@@ -32,6 +33,7 @@
 <style lang="scss" scoped>
 .container {
   height: 300px;
+  background: rgb(240, 240, 240);
 }
 </style>
 ```
@@ -47,8 +49,10 @@
     >
       <template #error="{ filename, error, additionalInfo }">
         <h3>Error Slot Demo</h3>
-        <p>Loading {{ filename }} encountered the following error: {{error}}</p>
-        <p>Additional infos: {{ additionalInfo.join('//') }}</p>
+        <p>
+          Loading {{ filename }} encountered the following error: {{ error }}
+        </p>
+        <p>Additional infos: {{ additionalInfo.join("//") }}</p>
       </template>
     </BasePdfViewerTinker>
   </div>
@@ -56,7 +60,14 @@
 
 <style lang="scss" scoped>
 .container {
-  height: 500px;
+  height: 300px;
+  background: rgb(240, 240, 240);
+  padding: calc(8rem / 19);
+}
+h3,
+p {
+  background: white;
+  padding: calc(8rem / 19);
 }
 </style>
 ```
