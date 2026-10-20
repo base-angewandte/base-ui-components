@@ -121,7 +121,7 @@ const filename = computed(() => props.src?.split("/").pop());
         </div>
         <div
           v-else
-          class="fill-parent new-stacking-context">
+          class="fill-parent new-layout-context">
           <BasePdfZoom
             :document-id="activeDocumentId"
             :min-zoom="minZoom"
@@ -164,8 +164,14 @@ const filename = computed(() => props.src?.split("/").pop());
   height: 100%;
 }
 
-.new-stacking-context {
+.new-layout-context {
+    // establishes a new stacking context
+    // makes this element the reference for position:absolute in descendants
     position: relative;
+    
+    // new container context
+    // makes this element the reference for container queries in descendants
+    container-type: inline-size;
 }
 
 .float-top-left {
