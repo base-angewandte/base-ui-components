@@ -172,6 +172,10 @@ const filename = computed(() => props.src?.split("/").pop());
     // new container context
     // makes this element the reference for container queries in descendants
     container-type: size;
+
+    // new stacking context
+    // makes this element the reference for z-indices in descendants
+    z-index: 0;
 }
 
 .top-left-matching-viewport {
