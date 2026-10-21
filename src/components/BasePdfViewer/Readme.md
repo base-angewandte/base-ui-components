@@ -6,7 +6,7 @@ See also the implementation in [BaseMediaCarousel](BaseMediaCarousel)
 ```vue live
 <template>
   <div class="container">
-    <BasePdfViewerTinker
+    <BasePdfViewer
       src="/base-ui-components/files/file-sample_150kB.pdf"
       :additionalInfo="['Taken from https://file-examples.com']"
     />
@@ -26,7 +26,7 @@ See also the implementation in [BaseMediaCarousel](BaseMediaCarousel)
 ```vue live
 <template>
   <div class="container">
-    <BasePdfViewerTinker
+    <BasePdfViewer
       src="/base-ui-components/files/non-existing-file.pdf"
       :additionalInfo="['Taken from https://file-examples.com']"
     />
@@ -46,7 +46,7 @@ See also the implementation in [BaseMediaCarousel](BaseMediaCarousel)
 ```vue live
 <template>
   <div class="container">
-    <BasePdfViewerTinker
+    <BasePdfViewer
       src="/base-ui-components/files/non-existing-file.pdf"
       :additionalInfo="['Taken from https://file-examples.com']"
     >
@@ -57,7 +57,7 @@ See also the implementation in [BaseMediaCarousel](BaseMediaCarousel)
         </p>
         <p>Additional infos: {{ additionalInfo.join("//") }}</p>
       </template>
-    </BasePdfViewerTinker>
+    </BasePdfViewer>
   </div>
 </template>
 

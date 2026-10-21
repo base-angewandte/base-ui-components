@@ -45,7 +45,6 @@ import BaseNavigation from '@/components/BaseNavigation/BaseNavigation.vue';
 import BaseOptions from '@/components/BaseOptions/BaseOptions.vue';
 import BasePagination from '@/components/BasePagination/BasePagination.vue';
 import BasePdfViewer from '@/components/BasePdfViewer/BasePdfViewer.vue';
-import BasePdfViewerTinker from '@/components/BasePdfViewerTinker/BasePdfViewerTinker.vue';
 import BasePopUp from '@/components/BasePopUp/BasePopUp.vue';
 import BaseProgressBar from '@/components/BaseProgressBar/BaseProgressBar.vue';
 import BaseRangeSlider from '@/components/BaseRangeSlider/BaseRangeSlider.vue';
@@ -106,7 +105,6 @@ export {
   BaseOptions,
   BasePagination,
   BasePdfViewer,
-  BasePdfViewerTinker,
   BasePopUp,
   BaseProgressBar,
   BaseRangeSlider,
