@@ -1022,6 +1022,8 @@ export default {
           }
 
           &.base-chips-input-field__chip--dragging {
+            user-select: none;
+
             &:deep(.base-chip__text) {
               &:active, &:focus {
                 cursor: grabbing;
