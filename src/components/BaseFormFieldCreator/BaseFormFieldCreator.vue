@@ -1140,7 +1140,7 @@ export default {
       :additional-prop-required="fieldType === 'chips-below'
         ? formFieldXAttrs.additional_prop_required : null"
       :invalid="invalid || fieldProps.invalid"
-      :required="field.required || required || fieldProps.required"
+      :required="required || fieldProps.required"
       :error-message="errorMessage || fieldProps.errorMessage"
       :clearable="clearable"
       :validation-texts="validationTexts.chips || fieldProps.validationTexts.chips"
