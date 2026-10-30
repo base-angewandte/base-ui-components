@@ -73,52 +73,8 @@ export default {
                   additionalProperties: false,
                   title: 'Typ',
                 },
-                data: {
-                  type: 'array',
-                  items: {
-                    type: 'object',
-                    properties: {
-                      language: {
-                        type: 'object',
-                        properties: {
-                          label: {
-                            type: 'object',
-                            properties: {
-                              en: {
-                                type: 'string',
-                              },
-                              de: {
-                                type: 'string',
-                              },
-                              fr: {
-                                type: 'string',
-                              },
-                            },
-                            additionalProperties: false,
-                          },
-                          source: {
-                            type: 'string',
-                            enum: [
-                              'http://base.uni-ak.ac.at/portfolio/languages/en',
-                              'http://base.uni-ak.ac.at/portfolio/languages/de',
-                            ],
-                            'x-attrs': {
-                              hidden: true,
-                            },
-                          },
-                        },
-                        additionalProperties: false,
-                      },
-                      text: {
-                        type: 'string',
-                        title: 'Text',
-                      },
-                    },
-                    required: [
-                      'text',
-                    ],
-                    additionalProperties: false,
-                  },
+                text: {
+                  type: 'string',
                 },
               },
               additionalProperties: false,

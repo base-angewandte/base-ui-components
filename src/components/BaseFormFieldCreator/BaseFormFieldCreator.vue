@@ -418,6 +418,21 @@ export default {
     multilineHasTabs() {
       return !!this.tabs?.length;
     },
+    textFieldInput: {
+      set(val) {
+        if (this.formFieldXAttrs.field_type === 'multiline') {
+          this.fieldValueInt.text = val;
+        } else {
+          this.fieldValueInt = val;
+        }
+      },
+      get() {
+        if (this.formFieldXAttrs.field_type === 'multiline') {
+          return this.fieldValueInt.text;
+        }
+        return this.fieldValueInt;
+      },
+    },
     /**
      * check which date field type was provided and set type accordingly
      * @returns {string}
@@ -813,22 +828,16 @@ export default {
       v-if="fieldType !== 'date' && fieldType !== 'chips'
         && fieldType !== 'chips-below' && fieldType !== 'group'
         && fieldType !== 'boolean'"
+      v-model="textFieldInput"
       :input-id="fieldKey"
       v-bind="fieldPropsInt"
       :label="labelInt"
       :show-label="fieldProps.showLabel !== undefined ? fieldProps.showLabel : showLabel"
       :placeholder="placeholderInt"
-      :tabs="fieldType === 'multiline' ? tabs : undefined"
-      :tab-labels="fieldType === 'multiline'
-        ? fieldProps.tabLabels || tabs.map(tab => getI18nTerm(tab)) : null"
-      :tabs-legend="fieldType === 'multiline'
-        ? fieldProps.tabsLegend || getI18nTerm('form.textTabsLegend') : null"
-      :active-tab="fieldType === 'multiline' ? activeTab : undefined"
       :list="fieldType === 'autocomplete'
         ? dropDownList?.length ? dropDownList : fieldProps.list || [] : null"
       :is-loading="autocompleteLoading"
       :loadable="fieldType === 'autocomplete' && fieldProps.loadable !== false"
-      :model-value="fieldValueInt"
       :input-type="isNumberField ? 'number' : fieldProps.fieldType || 'text'"
       :invalid="invalid || fieldProps.invalid"
       :required="required || fieldProps.required"
@@ -848,7 +857,6 @@ export default {
       :assistive-text="assistiveTextInt"
       @keydown.enter="onEnter"
       @blur="emitCompletedInputValues"
-      @update:model-value="setInputValue($event)"
       @fetch-dropdown-entries="$emit('fetch-autocomplete', {
         value: $event,
         name: field.name,
