@@ -79,8 +79,8 @@ export const sort = (
   }
   // if sortByName was specified, get the respective compare values
   if (sortByName) {
-    let secondaryCompareValueA = '';
-    let secondaryCompareValueB = '';
+    let secondaryCompareValueA;
+    let secondaryCompareValueB;
     [compareValueA, secondaryCompareValueA] = getNameSortValue(compareValueA);
     [compareValueB, secondaryCompareValueB] = getNameSortValue(compareValueB);
 

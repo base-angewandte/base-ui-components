@@ -883,7 +883,7 @@ export default {
       // state were icons are still hidden per default to avoid a short flash if they dont fit)
       if (inputElement && (!showIcons.value || inputFrom.value || inputTo.value)) {
         // but relevant for icon calc is the longest text
-        let maxTextWidth = 0;
+        let maxTextWidth;
         // check which element has the longer text
         // create a span
         const span = document.createElement('span');
