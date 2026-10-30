@@ -28,8 +28,7 @@ Example for a MultilineTextInput:
       placeholder="Enter Text"
       :secondary-dropdown="typeList"
       language="de"
-      :available-locales="['de', 'en']"
-      @field-value-changed="setValue" />
+      :available-locales="['de', 'en']" />
     <div>{{ value }}</div>
   </div>
 
