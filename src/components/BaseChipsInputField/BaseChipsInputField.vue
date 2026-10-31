@@ -16,6 +16,7 @@ export default {
     BaseInput,
     BaseChip: defineAsyncComponent(() => import('@/components/BaseChip/BaseChip.vue')),
     VueDraggable: defineAsyncComponent(() => import('vue-draggable-plus').then(m => m.VueDraggable)),
+    BaseButton: defineAsyncComponent(() => import('@/components/BaseButton/BaseButton.vue')),
   },
   inheritAttrs: false,
   props: {
@@ -868,14 +869,20 @@ export default {
         #label-addition>
         <!-- @slot Slot to allow for additional elements on the right side of the label row <div> (e.g. language tabs)) -->
         <slot name="label-addition" />
-        <button
+        <BaseButton
           v-if="sortable"
-          :aria-label="`${label}. ${sortText.replace(/[—–-]/, 'to')}`"
-          type="button"
-          class="base-chips-input-field__sort"
-          @click="sortSelectedList(selectedListInt)">
-          {{ sortText }}
-        </button>
+          :text="sortText"
+          :description="`${label}. ${sortText.replace(/[—–-]/, 'to')}`"
+          :style="{
+            // disable .base-button set min height so it fits label row
+            minHeight: 'unset',
+          }"
+          :has-background-color="false"
+          :disabled="selectedListInt.length < 2"
+          icon="sort"
+          icon-size="large"
+          icon-position="right"
+          @clicked="sortSelectedList(selectedListInt)" />
       </template>
       <template #pre-input-field>
         <!-- @slot slot to add elements within the form field but in a row before the actual input field. for an example see [BaseInput](BaseInput)-->
@@ -1031,17 +1038,6 @@ export default {
             }
           }
         }
-      }
-    }
-
-    .base-chips-input-field__sort {
-      cursor: pointer;
-      margin-left: $spacing;
-      white-space: nowrap;
-      transition: all 0.2s ease;
-
-      &:hover, &:active, &:focus {
-        color: $app-color;
       }
     }
 
