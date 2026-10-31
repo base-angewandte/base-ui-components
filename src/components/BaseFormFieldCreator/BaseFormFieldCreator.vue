@@ -1,5 +1,5 @@
 <script>
-import { defineAsyncComponent, toRef } from 'vue';
+import { computed, defineAsyncComponent, ref, toRef } from 'vue';
 import { useI18n } from '@/composables/useI18n.js';
 import { useExtractAttrs } from '@/composables/useExtractAttrs.js';
 
@@ -299,6 +299,29 @@ export default {
       ]
     });
 
+    /**#region INPUT VALUE HANDLING */
+    /**
+     * internal representation of field value
+     * @type {any}
+     */
+    const fieldValueInt = ref(null);
+    /**#endregion */
+
+    /**#region FORM FIELD ATTRIBUTES **/
+    /**
+     * provides the x-attrs of the form field schema definition
+     * (x-attrs should exist however just in case if not return an empty object
+     *  so that ['x-attrs'][xAttrProperty] does not throw errors)
+     * @type {ComputedRef<Object>}
+     */
+    const formFieldXAttrs = computed(() => props.field['x-attrs'] || {});
+
+    /**
+     * parse the field type from x-attrs - if not set assume it is 'text'
+     * @type {ComputedRef<string>}
+     */
+    const fieldType = computed(() => formFieldXAttrs.value.field_type || 'text');
+    /**#endregion */
     return {
       getLangLabel,
       hasI18n,
@@ -306,15 +329,15 @@ export default {
       setLangLabels,
       rootAttrs,
       forwardAttrs,
+      // input value handling
+      fieldValueInt,
+      // form field attributes
+      formFieldXAttrs,
+      fieldType,
     };
   },
   data() {
     return {
-      /**
-       * internal representation of field value
-       * @type {any}
-       */
-      fieldValueInt: null,
       /**
        * variable for current text input in chips fields
        * @type {string}
@@ -507,11 +530,6 @@ export default {
       return dropDownLists && dropDownLists[fieldName]
         ? dropDownLists[fieldName] : dropDownLists;
     },
-    formFieldXAttrs() {
-      // x-attrs should exist however just in case if not return an empty object
-      // so that ['x-attrs'][xAttrProperty] does not throw errors
-      return this.field['x-attrs'] || {};
-    },
     // the type default for texts field
     textTypeDefault() {
       return {
@@ -554,10 +572,6 @@ export default {
       }
       const internalPlaceholder = this.formFieldXAttrs.placeholder || '';
       return internalPlaceholder || `${this.hasI18n ? this.getI18nTerm('form.select') : 'Select'} ${this.labelInt}`;
-    },
-    // compute field type
-    fieldType() {
-      return this.formFieldXAttrs.field_type || 'text';
     },
     tabs() {
       if (this.field.items && this.field.items.properties && this.field.items.properties.data
