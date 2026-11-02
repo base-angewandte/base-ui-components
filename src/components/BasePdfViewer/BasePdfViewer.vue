@@ -79,7 +79,7 @@ const filename = computed(() => props.src?.split("/").pop());
     </div>
 
     <!--Engine loading error-->
-    <slot 
+    <slot
       v-else-if="error"
       name="error"
       :filename="filename"
@@ -128,7 +128,7 @@ const filename = computed(() => props.src?.split("/").pop());
           <BasePdfZoom
             :document-id="activeDocumentId"
             :min-zoom="minZoom"
-            :max-zoom="maxZoom" 
+            :max-zoom="maxZoom"
             class="top-left-matching-viewport box-shadow-with-hover" />
           <Viewport
             :document-id="activeDocumentId"
@@ -168,25 +168,25 @@ const filename = computed(() => props.src?.split("/").pop());
 }
 
 .new-layout-context {
-    // establishes a new stacking context
-    // makes this element the reference for position:absolute in descendants
-    position: relative;
-    
-    // new container context
-    // makes this element the reference for container queries in descendants
-    container-type: size;
+  // establishes a new stacking context
+  // makes this element the reference for position:absolute in descendants
+  position: relative;
 
-    // new stacking context
-    // makes this element the reference for z-indices in descendants
-    z-index: 0;
+  // new container context
+  // makes this element the reference for container queries in descendants
+  container-type: size;
+
+  // new stacking context
+  // makes this element the reference for z-indices in descendants
+  z-index: 0;
 }
 
 .top-left-matching-viewport {
   position: absolute;
 
-  // align with the automatically added 10px padding 
+  // align with the automatically added 10px padding
   // on the viewport
-  top: 10px; 
+  top: 10px;
   left: 10px;
   z-index: 1000;
 }
