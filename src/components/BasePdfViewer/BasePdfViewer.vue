@@ -22,6 +22,10 @@ import {
 import { RenderLayer, RenderPluginPackage } from "@embedpdf/plugin-render/vue";
 ////// #endregion
 
+defineOptions({
+  name: "BasePdfViewer",
+});
+
 const props = defineProps({
   /**
    * path or URL to the PDF file to display
