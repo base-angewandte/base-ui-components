@@ -75,7 +75,7 @@ const filename = computed(() => props.src?.split("/").pop());
 </script>
 
 <template>
-  <div class="base-pdf-viewer-tinker fill-parent">
+  <div class="fill-parent">
     <div
       v-if="isLoading || !engine"
       class="fill-parent">
