@@ -83,6 +83,10 @@ const filename = computed(() => props.src?.split("/").pop());
     </div>
 
     <!--Engine loading error-->
+    <!-- @slot Error message: If an error occurs, e.g. either the PDF viewer fails to initialize, the PDF fails to load, or to open an error message is rendered instead of the PDF. Overwrite this slot, if you want to provide your own style of error message. 
+    @binding filename {string} - as split off the path of the src prop, e.g. "myfile.pdf"
+    @binding additionalInfo {string[]} - as the additionalInfo prop passed to the BasePdfViewer component
+    @binding error {string} - the error message -->
     <slot
       v-else-if="error"
       name="error"
@@ -107,6 +111,10 @@ const filename = computed(() => props.src?.split("/").pop());
         v-slot="{ isLoaded, isError, documentState }"
         :document-id="activeDocumentId">
         <!-- PDF loading error-->
+        <!-- @slot Error message: If an error occurs, e.g. either the PDF viewer fails to initialize, the PDF fails to load, or to open an error message is rendered instead of the PDF. Overwrite this slot, if you want to provide your own style of error message. 
+        @binding filename {string} - as split off the path of the src prop, e.g. "myfile.pdf"
+        @binding additionalInfo {string[]} - as the additionalInfo prop passed to the BasePdfViewer component
+        @binding error {string} - the error message -->
         <slot
           v-if="isError"
           name="error"
