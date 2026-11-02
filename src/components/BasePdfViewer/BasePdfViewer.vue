@@ -45,7 +45,10 @@ const props = defineProps({
   },
 });
 
+// Defines the minimum zoom level. Zoom happens in log-space, hence the `**`
 const minZoom = 2 ** -6;
+
+// Defines the maximum zoom level. Zoom happens in log-space, hence the `**`
 const maxZoom = 2 ** 6;
 
 // 1. Initialize the engine with the Vue composable
@@ -67,6 +70,7 @@ const plugins = [
   createPluginRegistration(RenderPluginPackage),
 ];
 
+// The name of the file, without the folder path
 const filename = computed(() => props.src?.split("/").pop());
 </script>
 
