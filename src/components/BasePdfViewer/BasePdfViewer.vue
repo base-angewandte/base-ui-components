@@ -22,6 +22,10 @@ import {
 import { RenderLayer, RenderPluginPackage } from "@embedpdf/plugin-render/vue";
 ////// #endregion
 
+/** 
+ * An custom embedPDF-based PDF viewer. It comes with a zoom slider,
+ * scroll- and zoomable viewport, as well as basic error handling.
+ */
 defineOptions({
   name: "BasePdfViewer",
 });

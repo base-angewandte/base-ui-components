@@ -3,6 +3,9 @@ import BaseRangeSlider from "@/components/BaseRangeSlider/BaseRangeSlider.vue";
 
 import { useZoom } from "@embedpdf/plugin-zoom/vue";
 
+/**
+ * A zoom-slider to be used with BasePdfViewer. Works in logarithmic space.
+ */
 const props = defineProps({
   /**
    * id of the document in embedPDF

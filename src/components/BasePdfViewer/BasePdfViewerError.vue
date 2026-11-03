@@ -1,4 +1,10 @@
 <script setup>
+
+/**
+ * A simple error message component for use with the BasePdfViewer.
+ * Currently it is a very simple stack of boxes with one for the title and error message, 
+ * and another for additional info text below.
+ */
 const props = defineProps({
   /**
    * path or URL to the PDF file to display
