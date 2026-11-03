@@ -63,7 +63,7 @@ const props = defineProps({
 <style lang="scss" scoped>
 @use "@/styles/variables" as *;
 
-/////// #region COMPOSITION / LAYOUT
+//#region COMPOSITION / LAYOUT ----
 .column-with-width-limit {
   display: grid;
   justify-content: center;
@@ -105,9 +105,9 @@ const props = defineProps({
 .gap-small {
     gap: $spacing-small
 }
-////// #endregion
+//#endregion
 
-////// #region COMPOSITION / STYLE
+//#region COMPOSITION / STYLE ------
 .box {
   padding: $spacing-small $spacing;
   margin-top: $spacing-small;
@@ -128,9 +128,9 @@ const props = defineProps({
 .text-centered {
     text-align: center;
 }
-////// #endregion
+//#endregion
 
-////// #region BLOCKS
+//#region BLOCKS ----------------
 .base-pdf-error__title {
   font-weight: 600;
   word-break: break-all;

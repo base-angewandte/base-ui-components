@@ -4,7 +4,7 @@ import BaseLoader from "@/components/BaseLoader/BaseLoader.vue";
 import BasePdfViewerError from "./BasePdfViewerError.vue";
 import BasePdfZoom from "./BasePdfZoom.vue";
 
-////// #region EmbedPDF
+//#region EmbedPDF ------------------
 import { usePdfiumEngine } from "@embedpdf/engines/vue";
 import { EmbedPDF } from "@embedpdf/core/vue";
 import { createPluginRegistration } from "@embedpdf/core";
@@ -20,7 +20,7 @@ import {
   DocumentContent,
 } from "@embedpdf/plugin-document-manager/vue";
 import { RenderLayer, RenderPluginPackage } from "@embedpdf/plugin-render/vue";
-////// #endregion
+//#endregion ------------------------
 
 /** 
  * An custom embedPDF-based PDF viewer. It comes with a zoom slider,
