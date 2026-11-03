@@ -122,7 +122,11 @@ $zindex: (
   // just in here for reference
   // (this is the value set in the external base-header component)
   header: 1040,
-  slidein: 1,
+
+  // for use with UI elements that float (read: `position: absolute`) above other, inline elements elements 
+  floating: 5,
+
+  slidein: 10,
   boxcontent: 100,
   fadeout: 100,
   uploadbar: 100,
