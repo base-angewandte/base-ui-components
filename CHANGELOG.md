@@ -1,3 +1,18 @@
+## 5.3.0 (2026-11-04)
+
+### Added
+
+* **[BaseTextList](https://base-angewandte.github.io/base-ui-components/components/BaseTextList):** add configurable item separator
+
+### Removed
+
+* **[BaseForm](https://base-angewandte.github.io/base-ui-components/components/BaseForm), [BaseFormFieldCreator](https://base-angewandte.github.io/base-ui-components/components/BaseFormFieldCreator):** do not use openAPI schema attribute `required` in chips input field feature implementation
+
+### Fixed
+
+* **[BaseChipsInputField](https://base-angewandte.github.io/base-ui-components/components/BaseChipsInputField):** prevent text selection during drag action
+* **[BaseFormFieldCreator](https://base-angewandte.github.io/base-ui-components/components/BaseFormFieldCreator), [BaseChipsBelow](https://base-angewandte.github.io/components/base-ui-components/BaseChipsBelow):** do not overwrite default prop value if sortable not set
+
 ## 5.2.1 (2026-09-24)
 
 ### Fixed
