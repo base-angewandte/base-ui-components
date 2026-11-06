@@ -1,5 +1,5 @@
 <script>
-import { defineAsyncComponent, toRef } from 'vue';
+import { computed, defineAsyncComponent, toRef, useSlots } from 'vue';
 import BaseFormFieldCreator from '@/components/BaseFormFieldCreator/BaseFormFieldCreator.vue';
 import { useI18n } from '@/composables/useI18n.js';
 import { createId } from '@/utils/utils.js';
@@ -17,6 +17,11 @@ const INDIVIDUAL_REPEATABLE_FIELDPROPS = [
   'linkedListOption',
   'activeTab',
   'validationTexts',
+];
+
+const FILTER_FROM_FORMFIELDCREATOR_SLOT_NAMES = [
+  'input-field-inline-before',
+  'input-field-addition-after',
 ];
 
 export default {
@@ -253,10 +258,24 @@ export default {
   },
   emits: ['update:model-value', 'input-complete', 'fetch-autocomplete', 'form-mounted'],
   setup(props) {
+
+    //#region ----- BASE FORM FIEL CREATOR SLOT HANDLING -----
+    // get all slots that were set by parent
+    const slots = useSlots();
+    /**
+     * filter out the ones that are used in this component (otherwise internally set html
+     *  elements will be overwritten!
+     * @type {ComputedRef<{[p: string]: (...args: IfAny<any, any[], [any] | []>) => VNode[]}>}
+     */
+    const forwardSlots = computed(() => Object.fromEntries(Object.entries(slots)
+      .filter(([key]) => !FILTER_FROM_FORMFIELDCREATOR_SLOT_NAMES.includes(key))));
+    //#endregion
+
     /** INTERNATIONALIZATION */
     const { getLangLabel, getI18nTerm } = useI18n(toRef(props, 'language'));
 
     return {
+      forwardSlots,
       getLangLabel,
       getI18nTerm,
     };
@@ -896,33 +915,15 @@ export default {
             ]"
             @fetch-autocomplete="fetchAutocomplete"
             @input-complete="onInputComplete($event, field.name)">
-            <template #label-addition="{ fieldName, groupNames }">
-              <!-- @slot Slot to allow for additional elements on the right side of the label row <div> (e.g. language tabs))
-              @binding {string} field-name - the name of the displayed field (for time range fields there is a '-time' suffix added)
-              @binding {string[]} group-names - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names -->
-              <slot
-                name="label-addition"
-                :field-name="fieldName"
-                :group-names="groupNames" />
-            </template>
-            <template #pre-input-field="{ fieldName, groupNames }">
-              <!-- @slot slot to add elements within the form field but in a row before the actual input field. for an example see [BaseInput](BaseInput)
-              @binding {string} field-name - the name of the displayed field (for time range fields there is a '-time' suffix added)
-              @binding {string[]} group-names - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names -->
-              <slot
-                name="pre-input-field"
-                :field-name="fieldName"
-                :group-names="groupNames" />
-            </template>
+            <!-- auto-render all slots provided by parent here -->
             <template
-              #input-field-addition-before="{ fieldName, groupNames }">
-              <!-- @slot Slot to allow for additional elements in the input field <div> (before <input>)
-              @binding {string} field-name - the name of the displayed field (for time range fields there is a '-time' suffix added)
-              @binding {string[]} group-names - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names -->
+              v-for="(_, slotName) in forwardSlots"
+              :key="slotName"
+              #[slotName]="slotProps">
+              <!-- @slot all slots available in [BaseFormFieldCreator](BaseFormFieldCreator) are also available here. -->
               <slot
-                name="input-field-addition-before"
-                :field-name="fieldName"
-                :group-names="groupNames" />
+                :name="slotName"
+                v-bind="slotProps" />
             </template>
             <template #input-field-inline-before="{ fieldName, groupNames }">
               <!-- @slot to add elements directly inline before the input (contrary to `input-field-addition-before` this does not wrap. for an example see [BaseInput](BaseInput)
@@ -952,43 +953,6 @@ export default {
                 :field-name="fieldName"
                 :group-names="groupNames" />
             </template>
-            <template #post-input-field="{ fieldName, groupNames }">
-              <!-- @slot for adding elements at the end covering the whole height
-              @binding {string} field-name - the name of the displayed field (for time range fields there is a '-time' suffix added)
-              @binding {string[]} group-names - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names -->
-              <slot
-                name="post-input-field"
-                :field-name="fieldName"
-                :group-names="groupNames" />
-            </template>
-            <template #error-icon>
-              <!-- @slot use a custom icon instead of standard error/warning icon -->
-              <slot name="error-icon" />
-            </template>
-            <template #remove-icon>
-              <!-- @slot use a custom icon instead of standard remove icon -->
-              <slot name="remove-icon" />
-            </template>
-            <template #below-input="{ fieldName, groupNames }">
-              <!-- @slot below-input slot added to e.g. add drop down
-              @binding {string} field-name - the name of the displayed field (for time range fields there is a '-time' suffix added)
-              @binding {string[]} group-names - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names -->
-              <slot
-                name="below-input"
-                :field-name="fieldName"
-                :group-names="groupNames" />
-            </template>
-            <template #drop-down-entry="{ option, fieldName, groupNames }">
-              <!-- @slot customize the form field drop down options
-                @binding {object} option - the option object
-                @binding {string} field-name - the name of the displayed field (for time range fields there is a '-time' suffix added)
-                @binding {string[]} group-names - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names -->
-              <slot
-                :field-name="fieldName"
-                :group-names="groupNames"
-                :option="option"
-                name="drop-down-entry" />
-            </template>
           </BaseFormFieldCreator>
 
           <!-- FOR REPEATABLE FIELDS - ALLOW FOR MULTIPLE VALUES PER FIELD -->
@@ -1016,39 +980,16 @@ export default {
                   $event,
                   field.name,
                   valueIndex)">
-                <template #label-addition="{ fieldName, groupNames }">
-                  <!-- @slot Slot to allow for additional elements on the right side of the label row <div> (e.g. language tabs))
-                    @binding {string} field-name - the name of the displayed field (for time range fields there is a '-time' suffix added)
-                    @binding {number} index - the array index of field values
-                    @binding {string[]} group-names - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names -->
-                  <slot
-                    name="label-addition"
-                    :field-name="fieldName"
-                    :group-names="groupNames"
-                    :index="valueIndex" />
-                </template>
-                <template #pre-input-field="{ fieldName, groupNames }">
-                  <!-- @slot slot to add elements within the form field but in a row before the actual input field. for an example see [BaseInput](BaseInput)
-                  @binding {string} field-name - the name of the displayed field (for time range fields there is a '-time' suffix added)
-                  @binding {number} index - the array index of field values
-                  @binding {string[]} group-names - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names -->
-                  <slot
-                    name="pre-input-field"
-                    :field-name="fieldName"
-                    :group-names="groupNames"
-                    :index="valueIndex" />
-                </template>
+                <!-- auto-render all slots provided by parent here -->
                 <template
-                  #input-field-addition-before="{ fieldName, groupNames }">
-                  <!-- @slot Slot to allow for additional elements in the input field \<div\>
-                    (before \<input\>)
-                  @binding {string} field-name - the name of the displayed field (for time range fields there is a '-time' suffix added)
-                  @binding {number} index - the array index of field values
-                  @binding {string[]} group-names - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names -->
+                  v-for="(_, slotName) in forwardSlots"
+                  :key="slotName"
+                  #[slotName]="slotProps">
+                  <!-- @slot all slots available in [BaseFormFieldCreator](BaseFormFieldCreator) are also available here.
+                    @binding {number} index - additionally the index of the field is added if field is repeatable -->
                   <slot
-                    name="input-field-addition-before"
-                    :field-name="fieldName"
-                    :group-names="groupNames"
+                    :name="slotName"
+                    v-bind="slotProps"
                     :index="valueIndex" />
                 </template>
                 <template #input-field-inline-before="{ fieldName, groupNames }">
@@ -1082,47 +1023,6 @@ export default {
                     :field-name="fieldName"
                     :group-names="groupNames"
                     :index="valueIndex" />
-                </template>
-                <template #post-input-field="{ fieldName, groupNames }">
-                  <!-- @slot for adding elements at the end covering the whole height
-                  @binding {string} field-name - the name of the displayed field (for time range fields there is a '-time' suffix added)
-                  @binding {number} index - the array index of field values
-                  @binding {string[]} group-names - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names -->
-                  <slot
-                    name="post-input-field"
-                    :field-name="fieldName"
-                    :group-names="groupNames"
-                    :index="valueIndex" />
-                </template>
-                <template #error-icon>
-                  <!-- @slot use a custom icon instead of standard error/warning icon -->
-                  <slot name="error-icon" />
-                </template>
-                <template #remove-icon>
-                  <!-- @slot use a custom icon instead of standard remove icon -->
-                  <slot name="remove-icon" />
-                </template>
-                <template #below-input="{ fieldName, groupNames }">
-                  <!-- @slot below-input slot added to e.g. add drop down
-                  @binding {string} field-name - the name of the displayed field (for time range fields there is a '-time' suffix added)
-                  @binding {number} index - the array index of field values
-                  @binding {string[]} group-names - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names -->
-                  <slot
-                    name="below-input"
-                    :field-name="fieldName"
-                    :group-names="groupNames"
-                    :index="valueIndex" />
-                </template>
-                <template #drop-down-entry="{ option, fieldName, groupNames }">
-                  <!-- @slot customize the form field drop down options
-                    @binding {object} option - the option object
-                    @binding {string} field-name - the name of the displayed field (for time range fields there is a '-time' suffix added)
-                    @binding {string[]} group-names - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names -->
-                  <slot
-                    :field-name="fieldName"
-                    :group-names="groupNames"
-                    :option="option"
-                    name="drop-down-entry" />
                 </template>
               </BaseFormFieldCreator>
 
