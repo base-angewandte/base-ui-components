@@ -22,6 +22,7 @@ import BaseEntrySelector from '@/components/BaseEntrySelector/BaseEntrySelector.
 import BaseExpandBox from './BaseExpandBox/BaseExpandBox.vue';
 import BaseExpandList from './BaseExpandList/BaseExpandList.vue';
 import BaseExpandRow from './BaseExpandRow/BaseExpandRow.vue';
+import BaseExpandTransition from '@/components/BaseExpandTransition/BaseExpandTransition.vue';
 import BaseForm from '@/components/BaseForm/BaseForm.vue';
 import BaseFormFieldCreator from '@/components/BaseFormFieldCreator/BaseFormFieldCreator.vue';
 import BaseFormGroups from '@/components/BaseFormGroups/BaseFormGroups.vue';
@@ -84,6 +85,7 @@ export {
   BaseExpandBox,
   BaseExpandList,
   BaseExpandRow,
+  BaseExpandTransition,
   BaseForm,
   BaseFormFieldCreator,
   BaseFormGroups,
