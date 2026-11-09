@@ -259,6 +259,10 @@ export default {
      *  could be added to be replaced by the actual chip label (value in [`labelPropertyName`])
      * **optionRemoved**: text read when option was removed from the selected list. string {label}
      *  could be added to be replaced by the actual chip label (value in [`labelPropertyName`])
+     *
+     * Options for type `group`
+     * **fieldGroupLabel**: add a short description for a field group label that is read before
+     *  the actual label (especially relevant if form group is 'expandable'
      */
     assistiveText: {
       type: Object,
@@ -269,6 +273,7 @@ export default {
         optionAdded: 'option {label} added to selected list.',
         optionToRemoveSelected: 'option {label} from selected list marked for removal. Press delete or backspace to remove.',
         optionRemoved: 'option {label} removed.',
+        fieldGroupLabel: 'form field group',
       }),
     },
   },
@@ -1254,9 +1259,16 @@ export default {
       :key="`${fieldKey}-group`"
       class="base-form-field-creator__field-array">
       <div
-        v-if="formFieldXAttrs.show_label"
-        class="base-form-field-creator__field-array-label">
-        {{ `${labelInt}:` }}
+        :class="[
+          'base-form-field-creator__field-array-label-row',
+          { 'hide': !formFieldXAttrs.show_label },
+        ]">
+        <!-- added to have a bit more information on what this is with screen reader -->
+        <span class="hide">{{ assistiveText.fieldGroupLabel || 'form field group' }}</span>
+        <!-- also for accessibility - only hide label but still render (if show label false) -->
+        <span>
+          {{ labelInt }}
+        </span>
       </div>
       <div
         :key="fieldKey"
@@ -1399,7 +1411,7 @@ export default {
 </template>
 
 <style lang="scss" scoped>
-@use "sass:map";
+  @use "sass:map";
   @use "@/styles/variables" as *;
 
   .base-form-field-creator__field-array {
@@ -1407,7 +1419,7 @@ export default {
     display: flex;
     flex-direction: column;
 
-    .base-form-field-creator__field-array-label {
+    .base-form-field-creator__field-array-label-row {
       color: $font-color-second;
       margin-bottom: $spacing-small;
       z-index: map.get($zindex, boxcontent);
