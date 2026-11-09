@@ -143,6 +143,13 @@ export default {
       default: () => ({}),
     },
     /**
+     * add possibility to make form group label optional
+     */
+    useInternalFieldGroupLabel: {
+      type: Boolean,
+      default: true,
+    },
+    /**
      * mark as required field
      *
      * **Caveat**: currently the required prop is only used to trigger [BaseChipsBelow](BaseChipsBelow) validation -
@@ -1259,6 +1266,7 @@ export default {
       :key="`${fieldKey}-group`"
       class="base-form-field-creator__field-array">
       <div
+        v-if="useInternalFieldGroupLabel && labelInt"
         :class="[
           'base-form-field-creator__field-array-label-row',
           { 'hide': !formFieldXAttrs.show_label },
