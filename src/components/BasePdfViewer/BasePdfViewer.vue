@@ -185,7 +185,6 @@ const filename = computed(() => props.src?.split("/").pop());
 
 <style lang="scss" scoped>
 @use "@/styles/variables" as *;
-@use "sass:map";
 
 .fill-parent {
   width: 100%;
@@ -213,7 +212,7 @@ const filename = computed(() => props.src?.split("/").pop());
   // on the viewport
   top: 10px;
   left: 10px;
-  z-index: map.get($zindex, floating);
+  z-index: 10;
 }
 
 .box-shadow-with-hover {
