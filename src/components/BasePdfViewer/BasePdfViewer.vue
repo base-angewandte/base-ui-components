@@ -47,6 +47,14 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
+
+  /**
+   * the text to show to the user if the engine or the PDF fails to load
+   */
+  errorMessageText: {
+    type: String,
+    default: "The PDF couldn't be opened in the PDF-viewer"
+  }
 });
 
 // Defines the minimum zoom level. Zoom happens in log-space, hence the `**`
@@ -101,7 +109,7 @@ const filename = computed(() => props.src?.split("/").pop());
         class="fill-parent"
         :title="filename"
         :additional-info="props.additionalInfo"
-        error="The PDF couldn't be opened in the PDF-viewer" />
+        :error="errorMessageText" />
     </slot>
 
     <!-- 3. Wrap our UI with the <EmbedPDF> provider -->
@@ -130,7 +138,7 @@ const filename = computed(() => props.src?.split("/").pop());
             class="fill-parent"
             :title="filename"
             :additional-info="props.additionalInfo"
-            error="The PDF couldn't be opened in the PDF-viewer" />
+            :error="errorMessageText" />
         </slot>
 
         <div
