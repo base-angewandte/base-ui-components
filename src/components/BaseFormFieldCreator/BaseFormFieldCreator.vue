@@ -290,7 +290,14 @@ export default {
     const { getLangLabel, hasI18n, getI18nTerm, setLangLabels } = useI18n(toRef(props, 'language'));
 
     /** ATTRS HANDLING */
-    const { rootAttrs, forwardAttrs } = useExtractAttrs();
+    const { rootAttrs, forwardAttrs } = useExtractAttrs({
+      filterAttrs: [
+        'class',
+        'style',
+        'data-base-id',
+        'role',
+      ]
+    });
 
     return {
       getLangLabel,
