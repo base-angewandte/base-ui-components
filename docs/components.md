@@ -82,6 +82,7 @@ Additionally, base-ui-components export the following composables for re-use:
 * **useElementObserver**: composable to use for Resize-, Mutation- or IntersectionObserver
 * **useEventListener**: add and remove event listeners
 * **useExtractAttrs**: split attributes set on root component in attributes that should remain on root (e.g. `class`) and attributes that should be forwarded to a child
+* **useForwardSlots**: use this to pass all `$slots` except ones specified in `exclude` config option on to child
 * **useHasSlotContent**: check if a slot has child elements or text set
 * **useHorizontalDragScroll**: enable horizontal dragging of elements via mouse on desktop
 * **useI18n**: get or set localized labels with vue-i18n

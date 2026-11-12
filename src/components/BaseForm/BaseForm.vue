@@ -1,8 +1,9 @@
 <script>
-import { computed, defineAsyncComponent, toRef, useSlots } from 'vue';
+import { defineAsyncComponent, toRef } from 'vue';
 import BaseFormFieldCreator from '@/components/BaseFormFieldCreator/BaseFormFieldCreator.vue';
 import { useI18n } from '@/composables/useI18n.js';
 import { createId } from '@/utils/utils.js';
+import { useForwardSlots } from '@/composables/useForwardSlots.js';
 
 /**
  * Component creating a form according to a provided [openAPI](https://www.openapis.org/) standard
@@ -258,18 +259,14 @@ export default {
   },
   emits: ['update:model-value', 'input-complete', 'fetch-autocomplete', 'form-mounted'],
   setup(props) {
-
-    //#region ----- BASE FORM FIEL CREATOR SLOT HANDLING -----
-    // get all slots that were set by parent
-    const slots = useSlots();
+    /** SLOTS FORWARDING **/
     /**
      * filter out the ones that are used in this component (otherwise internally set html
      *  elements will be overwritten!
-     * @type {ComputedRef<{[p: string]: (...args: IfAny<any, any[], [any] | []>) => VNode[]}>}
      */
-    const forwardSlots = computed(() => Object.fromEntries(Object.entries(slots)
-      .filter(([key]) => !FILTER_FROM_FORMFIELDCREATOR_SLOT_NAMES.includes(key))));
-    //#endregion
+    const { forwardSlots } = useForwardSlots({
+      exclude: FILTER_FROM_FORMFIELDCREATOR_SLOT_NAMES,
+    });
 
     /** INTERNATIONALIZATION */
     const { getLangLabel, getI18nTerm } = useI18n(toRef(props, 'language'));
