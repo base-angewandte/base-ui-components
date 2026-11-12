@@ -1273,117 +1273,116 @@ export default {
           {{ labelInt }}
         </span>
       </div>
-      <div
-        class="base-form-field-creator__subform-wrapper">
-        <component
-          :is="fieldElement"
-          v-bind="fieldGroupParamsInt"
-          class="base-form-field-creator__subform"
-          @update:model-value="setFieldValue"
-          @input-complete="emitCompletedInputValues"
-          @fetch-autocomplete="subFormFetchAutocomplete">
-          <template
-            #label-addition="{ fieldName, groupNames, index }">
-            <!-- @slot Slot to allow for additional elements on the right side of the label row <div> (e.g. language tabs))
-              @binding {string} field-name - the name of the current field for identification purposes
-              @binding {string[]} groupNames - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names
-              @binding {number} index - in case field is repeatable the index of the field -->
-            <slot
-              :field-name="fieldName"
-              :group-names="(groupNames ? groupNames : []).concat(field.name)"
-              :index="index"
-              name="label-addition" />
-          </template>
-          <template #pre-input-field="{ fieldName, groupNames, index }">
-            <!-- @slot slot to add elements within the form field but in a row before the actual input field. for an example see [BaseInput](BaseInput)
-              @binding {string} field-name - the name of the current field for identification purposes
-              @binding {string[]} groupNames - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names
-              @binding {number} index - in case field is repeatable the index of the field -->
-            <slot
-              :field-name="fieldName"
-              :group-names="(groupNames ? groupNames : []).concat(field.name)"
-              :index="index"
-              name="pre-input-field" />
-          </template>
-          <template
-            #input-field-addition-before="{ fieldName, groupNames, index }">
-            <!-- @slot Slot to allow for additional elements in the input field <div> (before <input>)
-              @binding {string} field-name - the name of the current field for identification purposes
-              @binding {string[]} groupNames - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names
-              @binding {number} index - in case field is repeatable the index of the field -->
-            <slot
-              :field-name="fieldName"
-              :group-names="(groupNames ? groupNames : []).concat(field.name)"
-              :index="index"
-              name="input-field-addition-before" />
-          </template>
-          <template #input-field-inline-before="{ fieldName, groupNames, index }">
-            <!-- @slot to add elements directly inline before the input (contrary to input-field-addition-before this does not wrap). for an example see [BaseInput](BaseInput)
-              @binding {string} field-name - the name of the current field for identification purposes
-              @binding {string[]} groupNames - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names
-              @binding {number} index - in case field is repeatable the index of the field -->
-            <slot
-              :field-name="fieldName"
-              :group-names="(groupNames ? groupNames : []).concat(field.name)"
-              :index="index"
-              name="input-field-inline-before" />
-          </template>
-          <template #input-field-addition-after="{ fieldName, groupNames, index }">
-            <!-- @slot for adding elements after input
-              @binding {string} field-name - the name of the current field for identification purposes
-              @binding {string[]} groupNames - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names
-              @binding {number} index - in case field is repeatable the index of the field -->
-            <slot
-              :field-name="fieldName"
-              :group-names="(groupNames ? groupNames : []).concat(field.name)"
-              :index="index"
-              name="input-field-addition-after" />
-          </template>
-          <template #post-input-field="{ fieldName, groupNames, index }">
-            <!-- @slot for adding elements at the end covering the whole height
-              @binding {string} field-name - the name of the current field for identification purposes
-              @binding {string[]} groupNames - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names
-              @binding {number} index - in case field is repeatable the index of the field -->
-            <slot
-              :field-name="fieldName"
-              :group-names="(groupNames ? groupNames : []).concat(field.name)"
-              :index="index"
-              name="post-input-field" />
-          </template>
-          <template #error-icon>
-            <!-- @slot use a custom icon instead of standard error/warning icon -->
-            <slot
-              name="error-icon" />
-          </template>
-          <template #remove-icon>
-            <!-- @slot use a custom icon instead of standard remove icon -->
-            <slot
-              name="remove-icon" />
-          </template>
-          <template #below-input="{ fieldName, groupNames, index }">
-            <!-- @slot below-input slot added to e.g. add drop down
-              @binding {string} field-name - the name of the current field for identification purposes
-              @binding {string[]} groupNames - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names
-              @binding {number} index - in case field is repeatable the index of the field -->
-            <slot
-              :field-name="fieldName"
-              :group-names="(groupNames ? groupNames : []).concat(field.name)"
-              :index="index"
-              name="below-input" />
-          </template>
-          <template #drop-down-entry="{ option, fieldName, groupNames }">
-            <!-- @slot customize the form field drop down options
-              @binding {object} option - the option object
-              @binding {string} field-name - the name of the current field for identification purposes
-              @binding {string[]} groupNames - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names -->
-            <slot
-              :field-name="fieldName"
-              :group-names="(groupNames ? groupNames : []).concat(field.name)"
-              :option="option"
-              name="drop-down-entry" />
-          </template>
-        </component>
-      </div>
+      <component
+        :is="fieldElement"
+        v-bind="fieldGroupParamsInt"
+        class="base-form-field-creator__subform"
+        @update:model-value="setFieldValue"
+        @input-complete="emitCompletedInputValues"
+        @fetch-autocomplete="subFormFetchAutocomplete">
+        <template
+          #label-addition="{ fieldName, groupNames, index }">
+          <!-- @slot Slot to allow for additional elements on the right side of the label row <div> (e.g. language tabs))
+            @binding {string} field-name - the name of the current field for identification purposes
+            @binding {string[]} groupNames - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names
+            @binding {number} index - in case field is repeatable the index of the field -->
+          <slot
+            :field-name="fieldName"
+            :group-names="(groupNames ? groupNames : []).concat(field.name)"
+            :index="index"
+            name="label-addition" />
+        </template>
+        <template #pre-input-field="{ fieldName, groupNames, index }">
+          <!-- @slot slot to add elements within the form field but in a row before the actual input field. for an example see [BaseInput](BaseInput)
+            @binding {string} field-name - the name of the current field for identification purposes
+            @binding {string[]} groupNames - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names
+            @binding {number} index - in case field is repeatable the index of the field -->
+          <slot
+            :field-name="fieldName"
+            :group-names="(groupNames ? groupNames : []).concat(field.name)"
+            :index="index"
+            name="pre-input-field" />
+        </template>
+        <template
+          #input-field-addition-before="{ fieldName, groupNames, index }">
+          <!-- @slot Slot to allow for additional elements in the input field <div> (before <input>)
+            @binding {string} field-name - the name of the current field for identification purposes
+            @binding {string[]} groupNames - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names
+            @binding {number} index - in case field is repeatable the index of the field -->
+          <slot
+            :field-name="fieldName"
+            :group-names="(groupNames ? groupNames : []).concat(field.name)"
+            :index="index"
+            name="input-field-addition-before" />
+        </template>
+        <template #input-field-inline-before="{ fieldName, groupNames, index }">
+          <!-- @slot to add elements directly inline before the input (contrary to input-field-addition-before this does not wrap). for an example see [BaseInput](BaseInput)
+            @binding {string} field-name - the name of the current field for identification purposes
+            @binding {string[]} groupNames - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names
+            @binding {number} index - in case field is repeatable the index of the field -->
+          <slot
+            :field-name="fieldName"
+            :group-names="(groupNames ? groupNames : []).concat(field.name)"
+            :index="index"
+            name="input-field-inline-before" />
+        </template>
+        <template #input-field-addition-after="{ fieldName, groupNames, index }">
+          <!-- @slot for adding elements after input
+            @binding {string} field-name - the name of the current field for identification purposes
+            @binding {string[]} groupNames - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names
+            @binding {number} index - in case field is repeatable the index of the field -->
+          <slot
+            :field-name="fieldName"
+            :group-names="(groupNames ? groupNames : []).concat(field.name)"
+            :index="index"
+            name="input-field-addition-after" />
+        </template>
+        <template #post-input-field="{ fieldName, groupNames, index }">
+          <!-- @slot for adding elements at the end covering the whole height
+            @binding {string} field-name - the name of the current field for identification purposes
+            @binding {string[]} groupNames - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names
+            @binding {number} index - in case field is repeatable the index of the field -->
+          <slot
+            :field-name="fieldName"
+            :group-names="(groupNames ? groupNames : []).concat(field.name)"
+            :index="index"
+            name="post-input-field" />
+        </template>
+        <template #error-icon>
+          <!-- @slot use a custom icon instead of standard error/warning icon -->
+          <slot
+            name="error-icon" />
+        </template>
+        <template #remove-icon>
+          <!-- @slot use a custom icon instead of standard remove icon -->
+          <slot
+            name="remove-icon" />
+        </template>
+        <template #below-input="{ fieldName, groupNames, index }">
+          <!-- @slot below-input slot added to e.g. add drop down
+            @binding {string} field-name - the name of the current field for identification purposes
+            @binding {string[]} groupNames - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names
+            @binding {number} index - in case field is repeatable the index of the field -->
+          <slot
+            :field-name="fieldName"
+            :group-names="(groupNames ? groupNames : []).concat(field.name)"
+            :index="index"
+            name="below-input" />
+        </template>
+        <template #drop-down-entry="{ option, fieldName, groupNames }">
+          <!-- @slot customize the form field drop down options
+            @binding {object} option - the option object
+            @binding {string} field-name - the name of the current field for identification purposes
+            @binding {string[]} groupNames - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names -->
+          <slot
+            :field-name="fieldName"
+            :group-names="(groupNames ? groupNames : []).concat(field.name)"
+            :option="option"
+            name="drop-down-entry" />
+        </template>
+      </component>
+      <slot
+        name="below-form-group" />
     </div>
 
     <!-- FIELD BOOLEAN -->
@@ -1416,7 +1415,6 @@ export default {
   @use "@/styles/variables" as *;
 
   .base-form-field-creator__field-array {
-    margin-top: $spacing-small;
     display: flex;
     flex-direction: column;
 
@@ -1426,18 +1424,16 @@ export default {
       z-index: map.get($zindex, boxcontent);
     }
 
-    .base-form-field-creator__subform-wrapper {
+    .base-form-field-creator__subform {
       border-right: 3px solid rgb(240, 240, 240);
       border-left: 3px solid rgb(240, 240, 240);
+      padding: $spacing-small-half 0;
+      flex: 1 1 auto;
+      position: relative;
+      width: 100%;
 
-      .base-form-field-creator__subform {
-        position: relative;
-        margin: -$spacing auto;
-        width: calc(100% - 6px);
-
-        @media screen and (max-width: $mobile) {
-          margin: -$spacing auto;
-        }
+      :deep(.base-form__body) {
+        padding: 0 $spacing;
       }
     }
   }

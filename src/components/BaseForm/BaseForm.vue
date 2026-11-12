@@ -1105,6 +1105,7 @@ export default {
       color: $font-color-second;
     }
 
+    // please note that this class is used in BaseFormFieldCreator
     .base-form__body {
       background-color: white;
       display: flex;
