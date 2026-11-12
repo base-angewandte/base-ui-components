@@ -376,46 +376,12 @@ export default {
                     items: {
                       type: 'object',
                       properties: {
-                        geometry: {
-                          type: 'object',
-                          properties: {
-                            coordinates: {
-                              type: 'array',
-                              items: {
-                                type: 'number',
-                                format: 'float',
-                              },
-                            },
-                            type: {
-                              type: 'string',
-                            },
-                          },
-                          additionalProperties: false,
-                        },
-                        region: {
-                          type: 'string',
-                        },
-                        house_number: {
-                          type: 'string',
-                        },
-                        street: {
-                          type: 'string',
-                        },
-                        postcode: {
-                          type: 'string',
-                        },
-                        locality: {
-                          type: 'string',
-                        },
-                        country: {
-                          type: 'string',
-                        },
                         label: {
-                          type: 'string',
+                          type: 'string'
                         },
-                        source: {
+                        value: {
                           type: 'string',
-                        },
+                        }
                       },
                       additionalProperties: false,
                     },
@@ -473,46 +439,12 @@ export default {
                     items: {
                       type: 'object',
                       properties: {
-                        geometry: {
-                          type: 'object',
-                          properties: {
-                            coordinates: {
-                              type: 'array',
-                              items: {
-                                type: 'number',
-                                format: 'float',
-                              },
-                            },
-                            type: {
-                              type: 'string',
-                            },
-                          },
-                          additionalProperties: false,
-                        },
-                        region: {
-                          type: 'string',
-                        },
-                        house_number: {
-                          type: 'string',
-                        },
-                        street: {
-                          type: 'string',
-                        },
-                        postcode: {
-                          type: 'string',
-                        },
-                        locality: {
-                          type: 'string',
-                        },
-                        country: {
-                          type: 'string',
-                        },
                         label: {
-                          type: 'string',
+                          type: 'string'
                         },
-                        source: {
+                        value: {
                           type: 'string',
-                        },
+                        }
                       },
                       additionalProperties: false,
                     },
