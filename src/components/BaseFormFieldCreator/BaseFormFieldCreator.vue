@@ -806,7 +806,6 @@ export default {
       v-if="fieldType !== 'date' && fieldType !== 'chips'
         && fieldType !== 'chips-below' && fieldType !== 'group'
         && fieldType !== 'boolean'"
-      :key="`${fieldKey}-text`"
       :input-id="fieldKey"
       v-bind="fieldPropsInt"
       :label="labelInt"
@@ -942,7 +941,6 @@ export default {
           rendered -->
         <BaseDateInput
           v-if="dateType === 'single' || dateType.includes('date')"
-          :key="fieldKey + '_date'"
           v-model="fieldValueInt"
           :input-id="fieldKey"
           v-bind="fieldPropsInt"
@@ -1034,7 +1032,6 @@ export default {
           rendered -->
         <BaseDateInput
           v-if="dateType.includes('timerange')"
-          :key="fieldKey + '_time'"
           v-model="fieldValueInt"
           :input-id="fieldKey + '_time'"
           v-bind="fieldPropsInt"
@@ -1123,7 +1120,6 @@ export default {
       :is="fieldElement"
       v-else-if="fieldType === 'chips' || fieldType === 'chips-below'"
       :ref="fieldType + fieldKey"
-      :key="`${fieldKey}-chips`"
       v-model="fieldValueInt"
       :input-id="fieldKey"
       v-bind="fieldPropsInt"
@@ -1263,7 +1259,6 @@ export default {
     <!-- FIELD GROUPS -->
     <div
       v-else-if="fieldType === 'group'"
-      :key="`${fieldKey}-group`"
       class="base-form-field-creator__field-array">
       <div
         v-if="useInternalFieldGroupLabel && labelInt"
@@ -1279,7 +1274,6 @@ export default {
         </span>
       </div>
       <div
-        :key="fieldKey"
         class="base-form-field-creator__subform-wrapper">
         <component
           :is="fieldElement"
@@ -1395,7 +1389,6 @@ export default {
     <!-- FIELD BOOLEAN -->
     <BaseToggle
       v-else-if="fieldType === 'boolean'"
-      :key="`${fieldKey}-toggle`"
       v-model="fieldValueInt"
       v-bind="fieldPropsInt"
       :input-id="fieldKey"
