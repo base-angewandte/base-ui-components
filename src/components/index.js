@@ -43,6 +43,7 @@ import BaseMenuEntry from '@/components/BaseMenuEntry/BaseMenuEntry.vue';
 import BaseMenuList from '@/components/BaseMenuList/BaseMenuList.vue';
 import BaseMultilineTextInput from '@/components/BaseMultilineTextInput/BaseMultilineTextInput.vue';
 import BaseNavigation from '@/components/BaseNavigation/BaseNavigation.vue';
+import BaseNoWrapper from '@/components/BaseNoWrapper/BaseNoWrapper.vue';
 import BaseOptions from '@/components/BaseOptions/BaseOptions.vue';
 import BasePagination from '@/components/BasePagination/BasePagination.vue';
 import BasePdfViewer from '@/components/BasePdfViewer/BasePdfViewer.vue';
@@ -106,6 +107,7 @@ export {
   BaseMenuList,
   BaseMultilineTextInput,
   BaseNavigation,
+  BaseNoWrapper,
   BaseOptions,
   BasePagination,
   BasePdfViewer,
