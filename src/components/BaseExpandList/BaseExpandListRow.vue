@@ -232,7 +232,7 @@ export default {
       // close expanded rows
       if (!this.multiple) {
         /**
-         * emit an event to parent that signals that uppoer level
+         * emit an event to parent that signals that upper level
          * rows should be closed
          * @event close-rows
          */
