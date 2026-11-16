@@ -412,17 +412,15 @@ export default {
           </div>
         </transition>
       </div>
-      <div class="swiper-zoom-container base-media-preview__pdf__container">
-        <BasePdfViewer
-          ref="pdfViewer"
-          :src="mediaUrl"
-          :initial-width="pdfInitialWidth"
-          :zoom-width="pdfZoomWidth"
-          :zoom="isZoomActive"
-          class="base-media-preview__pdf swiper-zoom-target"
-          @initialized="enableZoom = true"
-          @error="displayPdf = false" />
-      </div>
+      <BasePdfViewer
+        ref="pdfViewer"
+        :src="mediaUrl"
+        :initial-width="pdfInitialWidth"
+        :zoom-width="pdfZoomWidth"
+        :zoom="isZoomActive"
+        class="base-media-preview__pdf swiper-zoom-target"
+        @initialized="enableZoom = true"
+        @error="displayPdf = false" />
     </template>
     <div
       v-else
@@ -558,17 +556,7 @@ export default {
     }
 
     .base-media-preview__pdf {
-      max-height: calc(100vh - var(--footer-height) - #{$spacing-large});
-      margin-top: auto;
-
-      @media screen and (max-width: $mobile) {
-        max-height: calc(100vh - var(--footer-height) - #{$spacing});
-
-        @supports (max-height: 100dvh) {
-          max-height: calc(100dvh - var(--footer-height) - #{$spacing});
-        }
-
-      }
+      padding-top: $spacing-small;
     }
 
     .base-media-preview__pdf__container {
