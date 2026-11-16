@@ -22,7 +22,7 @@ const props = defineProps({
    */
   group: {
     type: String,
-    default: 'request-notifications',
+    default: '',
   },
   /**
    * define if a header is present to display notification below that header
