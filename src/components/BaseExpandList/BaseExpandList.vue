@@ -313,6 +313,18 @@ export default {
       this.$emit('update:expanded', value);
     },
     /**
+     * when a row is opened other rows should be closed if multiple is not set true
+     * so loop through all baseExpandListRow components to close them
+     */
+    closeRows() {
+      if (!this.multiple && this.$refs.baseExpandListRow?.length) {
+        this.$refs.baseExpandListRow.forEach((row) => {
+          // eslint-disable-next-line no-param-reassign
+          row.expanded = false;
+        });
+      }
+    },
+    /**
      * function called from BaseExpandListRow in case a prop of the data variable
      * changes (e.g. hidden)
      * @param {Object} rowData - the updated data of the BaseExpandListRow
@@ -431,7 +443,8 @@ export default {
           :data="items"
           :multiple="multiple"
           render-as="li"
-          @expanded-state="emitExpandedState">
+          @expanded-state="emitExpandedState"
+          @close-rows="closeRows">
           <template
             #content="props">
             <!-- @slot a slot to provide customized entry row

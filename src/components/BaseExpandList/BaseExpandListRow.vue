@@ -89,7 +89,7 @@ export default {
       default: false,
     },
   },
-  emits: ['expanded-state', 'update:data', 'sorted', 'assistive'],
+  emits: ['expanded-state', 'update:data', 'sorted', 'assistive', 'close-rows'],
   setup() {
     /** INTERNAL ID */
     const internalId = useId();
@@ -231,14 +231,12 @@ export default {
 
       // close expanded rows
       if (!this.multiple) {
-        const rows = this.$parent.$refs.baseExpandListRow;
-
-        if (rows) {
-          rows.forEach((row) => {
-            // eslint-disable-next-line
-            row.expanded = false;
-          });
-        }
+        /**
+         * emit an event to parent that signals that upper level
+         * rows should be closed
+         * @event close-rows
+         */
+        this.$emit('close-rows');
       }
 
       this.expanded = true;
@@ -273,11 +271,10 @@ export default {
     },
     /**
      * close expanded rows
-     *
-     * @params {array} rows
      */
-    closeRows(rows) {
-      if (rows) {
+    closeRows() {
+      const rows = this.$refs.baseExpandListRow;
+      if (rows?.length) {
         rows.forEach((row) => {
           // eslint-disable-next-line
           row.expanded = false;
@@ -308,15 +305,6 @@ export default {
     leave(el) {
       const elementHeight = this.$el.offsetHeight;
       el.setAttribute('style', `max-height: ${elementHeight}px`);
-    },
-    /**
-     * event triggered on before leave transition
-     */
-    beforeLeave() {
-      // close expanded rows of current level
-      if (!this.multiple) {
-        this.closeRows(this.$refs.baseExpandListRow);
-      }
     },
     /**
      * assistive text for screen readers
@@ -379,8 +367,7 @@ export default {
         name="expand"
         @enter="enter"
         @after-enter="afterEnter"
-        @leave="leave"
-        @before-leave="beforeLeave">
+        @leave="leave">
         <ul
           v-show="expanded"
           :id="'base-expand-region-' + internalId"
@@ -395,7 +382,8 @@ export default {
             :data="items"
             :multiple="multiple"
             render-as="li"
-            @expanded-state="emitExpandedState">
+            @expanded-state="emitExpandedState"
+            @close-rows="closeRows">
             <template
               #content="dataNextLevel">
               <!-- @slot a slot to provide customized entry row in next level -->
