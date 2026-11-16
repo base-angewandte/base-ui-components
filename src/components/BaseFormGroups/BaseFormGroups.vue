@@ -70,10 +70,10 @@ export default {
       default: () => [],
     },
     /**
-     * enter the field name of a field that is currently fetching autocomplete
-     * results
+     * set a field id of a field that is currently fetching autocomplete
+     *  results to display a loader
      */
-    fieldIsLoading: {
+    fieldLoadingId: {
       type: String,
       default: '',
     },

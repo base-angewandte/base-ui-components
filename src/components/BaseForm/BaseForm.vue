@@ -80,16 +80,6 @@ export default {
       default: () => [],
     },
     /**
-     * enter the field name of a field that is currently fetching autocomplete
-     * results
-     * WARNING: this prop is deprecated and will be removed in the next major version!
-     *  Please use fieldLoadingId instead!
-     */
-    fieldIsLoading: {
-      type: String,
-      default: '',
-    },
-    /**
      * set a field id of a field that is currently fetching autocomplete
      *  results to display a loader
      */
@@ -418,15 +408,6 @@ export default {
       },
       immediate: true,
     },
-    /**
-     * temporary watcher to inform user that the prop is deprecated
-     * @param val
-     */
-    fieldIsLoading(val) {
-      if (val) {
-        console.warn('Prop \'fieldIsLoading\' is deprecated and will be removed in the next major version - please use \'fieldLoadingId\' instead!');
-      }
-    },
   },
   updated() {
     if (this.multiplyParams && this.multiplyParams.name) {
@@ -660,7 +641,7 @@ export default {
      * @param {number} index - element row index
      * @param {number} groupIndex - index of element within a row
      * @param {number?} [valueIndex=1] - index of element if field is repeatable
-     * @returns {{fieldGroupParams: ({readonly labelPropertyName: string, readonly identifierPropertyName: string, readonly validationTexts: Object, readonly renderHeaderAs: string, readonly fieldProps: Object, readonly clearable: boolean, readonly showErrorIcon: boolean, readonly dropDownLists: Object, readonly fieldIsLoading: string, readonly fieldsWithTabs: *[], readonly formStyle: Object, readonly formId: string, readonly availableLocales: *[], readonly language: string, readonly valueList: Object, readonly formFieldJson: Object}|null), showErrorIcon: boolean, labelPropertyName: string, clearable: boolean, validationTexts: (*|Object), dropDownList: *, fieldKey: string, autocompleteLoading: boolean, sortText: (string|string), language: string, label: (*|string), fieldValue: *, showLabel: boolean, identifierPropertyName: string, availableLocales: *[], field, secondaryDropdown: *, fieldProps: (any|{})}}
+     * @returns {{field: *, label: *, fieldProps: any|{}, showLabel, dropDownList: [], secondaryDropdown: [], language: string, availableLocales: *[], sortText, fieldKey: string, autocompleteLoading, fieldGroupParams: {readonly assistiveText: Object, readonly availableLocales: *[], readonly clearable: boolean, readonly dropDownLists: Object, readonly errorMessagesObject: Object, readonly fieldLoadingId: string, readonly fieldProps: Object, readonly fieldsWithTabs: *[], readonly formFieldJson: Object, readonly formId: string, readonly formStyle: Object, readonly identifierPropertyName: string, readonly labelPropertyName: string, readonly language: string, readonly modelValue: Object, readonly renderHeaderAs: string, readonly showErrorIcon: boolean, readonly validationTexts: Object}|null, clearable: boolean, showErrorIcon: boolean, validationTexts, identifierPropertyName: string, labelPropertyName: string, assistiveText, errorMessage, invalid}}
      */
     formFieldComponentProps(element, index, groupIndex, valueIndex = -1) {
       // get the element.name for easier access
@@ -735,7 +716,7 @@ export default {
         availableLocales: this.availableLocales,
         sortText: this.getI18nTerm('form.sort') || 'Sort',
         fieldKey: fieldKey,
-        autocompleteLoading: this.fieldIsLoading === name || this.fieldLoadingId === fieldKey ||  singleFieldProps.isLoading,
+        autocompleteLoading: this.fieldLoadingId === fieldKey ||  singleFieldProps.isLoading,
         // add component props to form fields creator props if list contains a field_type 'group'
         fieldGroupParams: this.cleanedAndSortedFormFieldList
           .some(field => field['x-attrs'] && field['x-attrs'].field_type === 'group')
