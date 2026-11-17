@@ -88,13 +88,27 @@ This is a basic (autocomplete functionality not working here) example how a form
             },
             placeholder: 'aaaaaaa',
           },
+          date_location: {
+            1: {
+              location_description: {
+                invalid: true,
+                errorMessage: 'this is a repeatable group error message',
+              },
+            }
+          },
+          date_location3: {
+            location_description: {
+              invalid: true,
+              errorMessage: 'this is a single group error message',
+            },
+          },
         }"
         language="en"
         :field-loading-id="fieldIsLoading"
         :drop-down-lists="dropDownLists"
         class="form"
         @fetch-autocomplete="fetchAutocomplete">
-      <template #label-addition="{ fieldName, groupNames }">
+      <template #label-addition="{ fieldName, groupNames, index }">
         <template v-if="fieldName === 'isan'">
           test
         </template>
@@ -102,6 +116,7 @@ This is a basic (autocomplete functionality not working here) example how a form
           only for url
         </template>
         <template v-if="groupNames && groupNames.includes('date_location') && fieldName === 'location'">
+          {{ index }}
           using groupNames
         </template>
       </template>
