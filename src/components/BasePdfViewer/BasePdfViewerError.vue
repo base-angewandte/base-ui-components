@@ -1,8 +1,8 @@
 <script setup>
-
+import BaseIcon from '@/components/BaseIcon/BaseIcon.vue';
 /**
  * A simple error message component for use with the BasePdfViewer.
- * Currently it is a very simple stack of boxes with one for the title and error message, 
+ * Currently it is a very simple stack of boxes with one for the title and error message,
  * and another for additional info text below.
  */
 defineOptions({
