@@ -1031,6 +1031,7 @@ export default {
   .base-input__label-row {
     display: flex;
     flex-direction: row;
+    flex-wrap: wrap;
     margin-bottom: $spacing-small;
 
     .base-input__label {
@@ -1038,7 +1039,7 @@ export default {
       text-align: left;
       align-self: flex-end;
       overflow-wrap: break-word;
-      min-width: 150px;
+      min-width: 120px;
       line-height: $line-height;
     }
 
