@@ -307,7 +307,22 @@ export default {
     const fieldValueInt = ref(null);
     /**#endregion */
 
-    /**#region FORM FIELD ATTRIBUTES **/
+    //#region ----- FORM FIELD ATTRIBUTES -----
+    /**
+     * consider different sources for displaying the input field label, priorities:
+     * 1. label set directly via props
+     * 2. label set via props `fieldProps`
+     * 3. the openAPI field `title`
+     * 4. a vue-i18n key in the form of 'form.[fieldkey]'
+     * 5. if everything else fails the fieldkey will be returned
+     * @type {ComputedRef<*>}
+     */
+    const labelInt = computed(() => {
+      if (props.label || props.fieldProps.label) {
+        return props.label || props.fieldProps.label;
+      }
+      return props.field.title || getI18nTerm(props.field.name ? `form.${props.field.name}` : props.field.name);
+    });
     /**
      * provides the x-attrs of the form field schema definition
      * (x-attrs should exist however just in case if not return an empty object
@@ -321,7 +336,7 @@ export default {
      * @type {ComputedRef<string>}
      */
     const fieldType = computed(() => formFieldXAttrs.value.field_type || 'text');
-    /**#endregion */
+    //#endregion
     return {
       getLangLabel,
       hasI18n,
@@ -332,6 +347,7 @@ export default {
       // input value handling
       fieldValueInt,
       // form field attributes
+      labelInt,
       formFieldXAttrs,
       fieldType,
     };
@@ -556,13 +572,6 @@ export default {
       return (this.fieldType
         && this.fieldType.includes('chips')
         && this.field.type === 'object');
-    },
-    // check if label was specified - if not defer from title or check if there is a localized term
-    labelInt() {
-      if (this.label || this.fieldProps.label) {
-        return this.label || this.fieldProps.label;
-      }
-      return this.field.title || this.getI18nTerm(this.field.name ? `form.${this.field.name}` : this.field.name);
     },
     // check if placeholder was specified - if not defer from
     // title or check if there is a localized term
