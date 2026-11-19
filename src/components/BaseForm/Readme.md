@@ -9,6 +9,7 @@ Following options are available:
 | field_type               | all                              | `text`                                                                   | `text`, `autocomplete`, `chips`, `chips-below`, `date`, `multiline`, `group`, `boolean`, `integer`, `float`                       | which kind of field should be shown front-end:<br>**text**: simple text field<br> **autocomplete**: text field with autocomplete functionality (`source` property needed!)<br> **chips**: input field with options (optional: dynamic autocomplete) that creates chips out of selected options<br>(if single or multi-select chips will be determined automatically from field type being an array or object (see below))<br> **chips-below**: same as chips, however chips are not added inline but below the input field<br> **date**: a date field (different formats - decided from the OpenAPI definition (see below))<br> **multiline**: a multiline text field<br> **group**: indicates that the fields specified within should be grouped<br> **boolean** will create a toggle element<br>**integer** creates a number field with integer numbers allowed<br>**float** will create a number field with float values allowed. |
 | placeholder              | all                              | -                                                                        | `{string, Object}`                                                                                                                | Add a placeholder displayed in the input field<br>  A `{string}` for all fields except date fields - there it should be an `{object}` with `date` and (if necessary) `time` attributes that contain the relevant string                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | order                    | all                              | this should be specified for all fields otherwise sorting will be random | `{number}`                                                                                                                        | this will specify the order in which the fields are displayed in the form. If `field_format` is `half` or `third` a number can be skipped in order to not completely fill the row.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| translatable             | text, autocomplete, multiline    | `False`                                                                  | `True`, `False`                                                                                                                   | If set true the input field will have the feature to add text in more than one language.<br>The provided openAPI schema must match accordingly                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | source                   | chips, chips-below, autocomplete | -                                                                        | an API endpoint                                                                                                                   | if the field has a autocomplete functionality (autocomplete field or dynamic chips inputs (`dynamic_autosuggest = true`) or options (`dynamic_autosuggest = false`) this route is **required** to fetch these options (the base url for the API is specified in the front end configuration)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | source_*                 | chips, chips-below               | -                                                                        | an API endpoint                                                                                                                   | as above, to specify additional sources (URLs) for prefetching (e.g. used for text field property `type` --> `source_type` or field property `roles` --> `source_roles`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | prefetch                 | chips, chips-below               | `[]`                                                                     | e.g. `source`                                                                                                                     | specify the attributes that contain an URL where options should be prefetched (=for chips inputs that are not dynamic!)<br> (for the example above e.g. `source`, `source_types`, `source_roles`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
@@ -298,13 +299,22 @@ export default {
               },
             },
             published_in: {
-              type: 'string',
+              type: 'object',
+              properties: {
+                de: {
+                  type: 'string',
+                },
+                en: {
+                  type: 'string',
+                }
+              },
               title: 'erschienen in',
               'x-attrs': {
                 placeholder: 'erschienen in eintragen',
                 field_type: 'text',
-                field_format: 'third',
+                field_format: 'full',
                 order: 5,
+                translatable: true,
               },
             },
             url: {
@@ -312,8 +322,8 @@ export default {
               title: 'URL',
               'x-attrs': {
                 placeholder: 'URL eintragen',
-                order: 6,
-                field_format: 'third',
+                order: 7,
+                field_format: 'half',
               },
             },
             display_in_showroom: {
@@ -322,7 +332,7 @@ export default {
               'x-attrs': {
                 placeholder: 'Display in Showroom',
                 order: 7,
-                field_format: 'third',
+                field_format: 'half',
                 field_type: 'boolean',
               },
             },

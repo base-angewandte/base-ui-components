@@ -65,6 +65,19 @@ export default {
       default: () => [],
     },
     /**
+     * if `x-attrs.translatable` is set provide labels for locale displays
+     * (type 'text', 'autocomplete', 'multiline', 'chips', 'chips-below')
+     *
+     * should be an object with all values of `availableLocales` as key and a label string as value
+     */
+    localeLabels : {
+      type: Object,
+      default: () => ({
+        en: 'English',
+        de: 'German',
+      }),
+    },
+    /**
      * an id for field groups to still have unique field ids
      */
     formId: {
@@ -229,6 +242,10 @@ export default {
      * Options for all input types (except `boolean`):
      * **clearInput**: text read for remove input icon if prop `clearable` is set `true`
      *
+     * Options for types 'text', 'autocomplete', 'multiline':
+     * **inputLangSwitchLabel**: add a language switch buttons legend (needed if `x-attrs.translatable`
+     *  is set `true`). use string '{fieldLabel}' to include the field label in the text.
+     *
      * Options for inputs type `autocomplete`, `chips`, `chips-below`:
      * **loaderActive**: text that is announced when options are being fetched (prop
      *  `isLoading` is set `true`)
@@ -255,6 +272,7 @@ export default {
         optionAdded: 'option {label} added to selected list.',
         optionToRemoveSelected: 'option {label} from selected list marked for removal. Press delete or backspace to remove.',
         optionRemoved: 'option {label} removed.',
+        inputLangSwitchLabel: 'Switch {fieldlabel} input language',
       }),
     },
   },
@@ -732,6 +750,7 @@ export default {
         secondaryDropdown: this.getDropDown([`${name}_secondary`], fieldKey),
         language: this.language,
         availableLocales: this.availableLocales,
+        localeLabels: this.localeLabels,
         sortText: this.getI18nTerm('form.sort') || 'Sort',
         fieldKey: fieldKey,
         autocompleteLoading: this.fieldLoadingId === fieldKey ||  singleFieldProps.isLoading,

@@ -46,6 +46,19 @@ export default {
       default: () => [],
     },
     /**
+     * if `x-attrs.translatable` is set provide labels for locale displays
+     * (type 'text', 'autocomplete', 'multiline', 'chips', 'chips-below')
+     *
+     * should be an object with all values of `availableLocales` as key and a label string as value
+     */
+    localeLabels : {
+      type: Object,
+      default: () => ({
+        en: 'English',
+        de: 'German',
+      }),
+    },
+    /**
      * an id for field groups to still have unique field ids
      */
     formId: {
