@@ -56,6 +56,11 @@ body {
   box-sizing: border-box;
 }
 
+.preview {
+  // keep component preview same as in front end apps
+  color: $font-color;
+}
+
 .rotate-180 {
   -webkit-transform: rotate(180deg);
   -moz-transform: rotate(180deg);

@@ -180,7 +180,7 @@
   transition: background-color 0.5s;
 }
 
-.vp-doc tr:nth-child(2n) {
+.vp-doc tr:nth-child(2n):not(.preview tr) {
   background-color: var(--vp-c-bg-soft);
 }
 
