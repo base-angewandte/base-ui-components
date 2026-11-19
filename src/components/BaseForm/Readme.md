@@ -347,6 +347,102 @@ export default {
                 order: 8,
               },
             },
+            texts: {
+              title: 'Text',
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  type: {
+                    type: 'object',
+                    properties: {
+                      label: {
+                        type: 'object',
+                        properties: {
+                          en: {
+                            type: 'string',
+                          },
+                          de: {
+                            type: 'string',
+                          },
+                          fr: {
+                            type: 'string',
+                          },
+                        },
+                        additionalProperties: false,
+                      },
+                      source: {
+                        type: 'string',
+                        'x-attrs': {
+                          hidden: true,
+                        },
+                      },
+                    },
+                    additionalProperties: false,
+                    title: 'Typ',
+                  },
+                  data: {
+                    type: 'array',
+                    items: {
+                      type: 'object',
+                      properties: {
+                        language: {
+                          type: 'object',
+                          properties: {
+                            label: {
+                              type: 'object',
+                              properties: {
+                                en: {
+                                  type: 'string',
+                                },
+                                de: {
+                                  type: 'string',
+                                },
+                                fr: {
+                                  type: 'string',
+                                },
+                              },
+                              additionalProperties: false,
+                            },
+                            source: {
+                              type: 'string',
+                              enum: [
+                                'http://base.uni-ak.ac.at/portfolio/languages/en',
+                                'http://base.uni-ak.ac.at/portfolio/languages/de',
+                              ],
+                              'x-attrs': {
+                                hidden: true,
+                              },
+                            },
+                          },
+                          additionalProperties: false,
+                        },
+                        text: {
+                          type: 'string',
+                          title: 'Text',
+                        },
+                      },
+                      required: [
+                        'text',
+                      ],
+                      additionalProperties: false,
+                    },
+                  },
+                },
+                additionalProperties: false,
+              },
+              'x-nullable': true,
+              'x-attrs': {
+                field_type: 'multiline',
+                source_type: '/autosuggest/v1/texttypes/',
+                prefetch: [
+                  'source_type',
+                ],
+                order: 25,
+                placeholder: 'Text eintragen',
+                translatable: true,
+              },
+            },
             date: {
               type: 'array',
               items: {
