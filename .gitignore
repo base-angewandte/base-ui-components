@@ -16,6 +16,7 @@ yarn-error.log*
 dist/
 /index.html
 .history/
+.eslintcache
 
 # local env files
 .env.local
