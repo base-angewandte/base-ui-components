@@ -352,13 +352,13 @@ export default {
       ]
     });
 
-    /**#region INPUT VALUE HANDLING */
+    //#region ----- INPUT VALUE HANDLING -----
     /**
      * internal representation of field value
      * @type {any}
      */
     const fieldValueInt = ref(null);
-    /**#endregion */
+    //#endregion */
 
     //#region ----- FORM FIELD ATTRIBUTES -----
     /**
@@ -1768,8 +1768,8 @@ export default {
 </template>
 
 <style lang="scss" scoped>
-  @use "sass:map";
-  @use "@/styles/variables" as *;
+@use "sass:map";
+@use "@/styles/variables" as *;
 
   .base-form-field-creator__field-array {
     display: flex;
