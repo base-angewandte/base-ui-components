@@ -951,6 +951,7 @@ export default {
                   :aria-required="required"
                   :required="required"
                   :aria-invalid="invalidInt"
+                  :aria-errormessage="`${idInt}-error-message`"
                   :minlength="minLength"
                   :maxlength="maxLength"
                   :inputmode="inputMode"
@@ -1014,6 +1015,7 @@ export default {
     </div>
     <div
       v-if="invalidInt && errorMessageInt"
+      :id="`${idInt}-error-message`"
       class="base-input__invalid-message">
       {{ errorMessageInt }}
     </div>
