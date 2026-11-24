@@ -867,22 +867,26 @@ export default {
       @keydown="checkKeyEvent">
       <template
         #label-addition>
-        <!-- @slot Slot to allow for additional elements on the right side of the label row <div> (e.g. language tabs)) -->
-        <slot name="label-addition" />
-        <BaseButton
-          v-if="sortable"
-          :text="sortText"
-          :description="`${label}. ${sortText.replace(/[—–-]/, 'to')}`"
-          :style="{
-            // disable .base-button set min height so it fits label row
-            minHeight: 'unset',
-          }"
-          :has-background-color="false"
-          :disabled="selectedListInt.length < 2"
-          icon="sort"
-          icon-size="large"
-          icon-position="right"
-          @clicked="sortSelectedList(selectedListInt)" />
+        <div
+          class="base-chips-input-field__label-additions">
+          <!-- @slot Slot to allow for additional elements on the right side of the label row <div> (e.g. language tabs)) -->
+          <slot name="label-addition" />
+          <BaseButton
+            v-if="sortable"
+            :text="sortText"
+            :description="`${label}. ${sortText.replace(/[—–-]/, 'to')}`"
+            :style="{
+              // disable .base-button set min height so it fits label row
+              minHeight: 'unset',
+            }"
+            :has-background-color="false"
+            :disabled="selectedListInt.length < 2"
+            icon="sort"
+            icon-size="large"
+            icon-position="right"
+            class="base-chips-input-field__sort-button"
+            @clicked="sortSelectedList(selectedListInt)" />
+        </div>
       </template>
       <template #pre-input-field>
         <!-- @slot slot to add elements within the form field but in a row before the actual input field. for an example see [BaseInput](BaseInput)-->
@@ -1010,6 +1014,22 @@ export default {
   .base-chips-input-field {
     width: 100%;
     text-align: left;
+
+    .base-chips-input-field__label-additions {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      flex: 1 1 auto;
+      justify-content: flex-end;
+
+      .base-chips-input-field__sort-button {
+        @media screen and (max-width: $mobile) {
+          // align button text with row label on mobile
+          margin-bottom: calc(-#{$spacing-small-half} / 2);
+        }
+      }
+    }
 
     .base-chips-input-field__chips {
       max-width: 100%;
