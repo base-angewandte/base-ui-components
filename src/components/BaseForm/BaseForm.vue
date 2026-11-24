@@ -255,6 +255,11 @@ export default {
      *  backspace in empty input field). string {label} could be added to be replaced
      *  by the actual chip label (value in [`labelPropertyName`])
      *
+     * Options for inputs type `chips`:
+     * **translationsButtonDescription**: add a more descriptive text that also includes the field name for the
+     *  translations button (if `x-attrs.translatable` is set `true`). use string '{fieldLabel}' to
+     *  include the field label in the text.
+     *
      * Options for inputs type `chips`, `chips-below`:
      * **resultsRetrieved**: text that is announced when results were retrieved (drop down
      *  list changed)
@@ -273,7 +278,33 @@ export default {
         optionToRemoveSelected: 'option {label} from selected list marked for removal. Press delete or backspace to remove.',
         optionRemoved: 'option {label} removed.',
         inputLangSwitchLabel: 'Switch {fieldlabel} input language',
+        translationsButtonDescription: 'show and edit translations for {fieldLabel} values',
       }),
+    },
+    /**
+     * add text customization (and internationalization!) for the chips translate feature here
+     * **buttonText**: text displayed for the translations button triggering the pop-up
+     * **popUpHeaderText**: pop up header text
+     * **popUpDescription**: description displayed in the pop-up
+     * **popUpButtonCancelText**: button text for left pop up button
+     * **popUpButtonSubmitText**: button text used for the right pop-up button
+     * **popUpFieldEmptyMessage** message displayed if input field is left empty
+     */
+    chipsTranslationTexts: {
+      type: Object,
+      default: () => ({
+        buttonText: 'Translations',
+        popUpHeaderText: 'Translations for field {fieldLabel}',
+        popUpDescription: 'Edit translations for custom values and view translations for controlled vocabulary here.',
+        popUpButtonCancelText: 'Cancel',
+        popUpButtonSubmitText: 'Submit Changes',
+        popUpFieldEmptyMessage: 'Field can not be left empty',
+      }),
+      validator: (val) => {
+        const requiredKeys = ['buttonText', 'popUpHeaderText', 'popUpDescription', 'popUpButtonCancelText', 'popUpButtonSubmitText', 'popUpFieldEmptyMessage'];
+        const propKeys = Object.keys(val);
+        return requiredKeys.length === propKeys.length && !requiredKeys.some((key) => !propKeys.includes(key));
+      }
     },
   },
   emits: ['update:model-value', 'input-complete', 'fetch-autocomplete', 'form-mounted'],
@@ -751,6 +782,7 @@ export default {
         language: this.language,
         availableLocales: this.availableLocales,
         localeLabels: this.localeLabels,
+        chipsTranslationTexts: this.chipsTranslationTexts,
         sortText: this.getI18nTerm('form.sort') || 'Sort',
         fieldKey: fieldKey,
         autocompleteLoading: this.fieldLoadingId === fieldKey ||  singleFieldProps.isLoading,

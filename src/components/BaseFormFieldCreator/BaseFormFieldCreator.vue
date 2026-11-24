@@ -17,6 +17,8 @@ export default {
     BaseLink: defineAsyncComponent(() => import('@/components/BaseLink/BaseLink.vue')),
     BaseInsertTextAsHtml: defineAsyncComponent(() => import('@/components/BaseInsertTextAsHtml/BaseInsertTextAsHtml.vue')),
     BaseIcon: defineAsyncComponent(() => import('@/components/BaseIcon/BaseIcon.vue')),
+    BaseChipsTranslatePopUp: defineAsyncComponent(() => import('@/components/BaseFormFieldCreator/BaseChipsTranslatePopUp.vue')),
+    BaseButton: defineAsyncComponent(() => import('@/components/BaseButton/BaseButton.vue')),
   },
   inheritAttrs: false,
   props: {
@@ -278,6 +280,11 @@ export default {
      *  backspace in empty input field). string {label} could be added to be replaced
      *  by the actual chip label (value in [`labelPropertyName`])
      *
+     * Options for inputs type `chips`:
+     * **translationsButtonDescription**: add a more descriptive text that also includes the field name for the
+     *  translations button (if `x-attrs.translatable` is set `true`). use string '{fieldLabel}' to
+     *  include the field label in the text.
+     *
      * Options for inputs type `chips`, `chips-below`:
      * **resultsRetrieved**: text that is announced when results were retrieved (drop down
      *  list changed)
@@ -301,7 +308,33 @@ export default {
         optionRemoved: 'option {label} removed.',
         fieldGroupLabel: 'form field group',
         inputLangSwitchLabel: 'Switch {fieldlabel} input language',
+        translationsButtonDescription: 'show and edit translations for {fieldLabel} values',
       }),
+    },
+    /**
+     * add text customization (and internationalization!) for the chips translate feature here
+     * **buttonText**: text displayed for the translations button triggering the pop-up
+     * **popUpHeaderText**: pop up header text
+     * **popUpDescription**: description displayed in the pop-up
+     * **popUpButtonCancelText**: button text for left pop up button
+     * **popUpButtonSubmitText**: button text used for the right pop-up button
+     * **popUpFieldEmptyMessage** message displayed if input field is left empty
+     */
+    chipsTranslationTexts: {
+      type: Object,
+      default: () => ({
+        buttonText: 'Translations',
+        popUpHeaderText: 'Translations for field {fieldLabel}',
+        popUpDescription: 'Edit translations for custom values and view translations for controlled vocabulary here.',
+        popUpButtonCancelText: 'Cancel',
+        popUpButtonSubmitText: 'Submit Changes',
+        popUpFieldEmptyMessage: 'Field can not be left empty',
+      }),
+      validator: (val) => {
+        const requiredKeys = ['buttonText', 'popUpHeaderText', 'popUpDescription', 'popUpButtonCancelText', 'popUpButtonSubmitText', 'popUpFieldEmptyMessage'];
+        const propKeys = Object.keys(val);
+        return requiredKeys.length === propKeys.length && !requiredKeys.some((key) => !propKeys.includes(key));
+      }
     },
   },
   emits: ['input-complete', 'fetch-autocomplete', 'update:model-value'],
@@ -361,7 +394,6 @@ export default {
     //#region ----- TRANSLATE COMMON -----
     /**
      * flag for localization feature, retrieving value from x-attrs
-     * TODO: also allow setting directly via props
      * @type {ComputedRef<*>}
      */
     const isTranslatable = computed(() => formFieldXAttrs.value.translatable);
@@ -490,6 +522,111 @@ export default {
     });
     //#endregion
 
+    //#region ----- TRANSLATE CHIPS -----
+    /**
+     * handle pop up visibility
+     * @type {Ref<UnwrapRef<boolean>, UnwrapRef<boolean> | boolean>}
+     */
+    const showTranslatePopUp = ref(false);
+    /**
+     * chips list sent to the translation pop-up, who's values are altered in the
+     * pop-up
+     * @type {Ref<UnwrapRef<Object[]>, UnwrapRef<Object[]> | Object[]>}
+     */
+    const chipsTranslateModelValue = ref([]);
+    /**
+     * add field label to the translations button description
+     * @type {ComputedRef<string>}
+     */
+    const chipsTranslateButtonDescription = computed(() => {
+      return props.assistiveText.translationsButtonDescription.replace('{fieldLabel}', labelInt.value);
+    })
+    /**
+     * separate computed variable so values are just mapped once and not on
+     * every pop-up open
+     * TODO: is this better (but it means re-compute on every fieldValueInt change) or
+     *  on pop-up open?
+     * @type {ComputedRef<Object[]>}
+     */
+    const chipsTranslateValue = computed(() => {
+      // map the value list to the structure needed by pop up
+      return fieldValueInt.value.map((val) => {
+        // if its controlled vocabulary use the value as is
+        if (val[props.identifierPropertyName]) return val;
+        // otherwise label is only set in one locale (the current props.language) by BaseChipsInput
+        // (e.g. { label: { de: 'string' } }) so we need to fill other locales as well
+        // get the label object
+        const labelValues = val[props.labelPropertyName] || {};
+        // get the value that is filled
+        // a) if locale was not switched label is filled in the currently set language
+        const filledLabelString = labelValues[props.language]
+          // b) else try to find a value in any other available locale
+          || labelValues[props.availableLocales.find((lang) => !!labelValues[lang])]
+          // c) if something is completely wrong and labelValues is actually a string use that one
+          // or d) set empty string
+          || (typeof labelValues === 'string' ? labelValues : '');
+        return ({
+          ...val,
+          // replace the label values with object values for all available locales
+          [props.labelPropertyName]: Object.fromEntries(props.availableLocales.map((lang) => {
+            return [lang, labelValues[lang] || filledLabelString || ''];
+          }))
+        });
+      });
+    });
+    /**
+     * validation for chips translate feature, only show translation button if it passes,
+     * otherwise warning to console
+     * @type {ComputedRef<boolean>}
+     */
+    const isValidLocalizedChipsField = computed(() => {
+      if (!isTranslatable.value || fieldType.value !== 'chips') return false;
+      const formFieldProperties = props.field.items?.properties || props.field.properties;
+      // IF field is translatable (set via x-attrs) the following conditions must be met:
+      if (isTranslatable.value
+        // field must be an object or an array of objects
+        && !(['object', 'array'].includes(props.field.type)
+          // that includes a property with [labelPropertyName]
+          && formFieldProperties && Object.hasOwn(formFieldProperties, props.labelPropertyName)
+          // [labelPropertyName] must again be an object
+          && formFieldProperties[props.labelPropertyName].type === 'object'
+          // with properties covering all `props.availableLocales` (most likely 'de' and 'en')
+          && props.availableLocales.every((lang) => Object.hasOwn(formFieldProperties[props.labelPropertyName].properties, lang)))) {
+        // otherwise issue a warning
+        // concerning `props.field.name || labelInt.value` prefer field key - however that is only added in BaseForm and might not always be available
+        // so alternatively use label value!
+        console.warn(`Form field ${props.field.name || labelInt.value} is configured translatable but data type does not match the necessary requirements! Please provide a '${props.labelPropertyName}' object with properties: ${props.availableLocales.join(', ')}!`);
+        return false;
+      }
+      return true;
+    });
+    /**
+     * function called on translate pop-up open
+     */
+    function openTranslatePopUp() {
+      // set the pop up form field values, update with latest computed values before
+      // pop-up is opened
+      chipsTranslateModelValue.value = JSON.parse(JSON.stringify(chipsTranslateValue.value));
+      // show pop-up
+      showTranslatePopUp.value = true;
+    }
+    /**
+     * function called when translate pop up changes are submitted
+     */
+    function submitTranslations() {
+      fieldValueInt.value = chipsTranslateModelValue.value;
+      showTranslatePopUp.value = false;
+    }
+    /**
+     * function called when translate pop up changes are dismissed by 'cancel' or 'x'
+     */
+    function closePopUp() {
+      showTranslatePopUp.value = false;
+      // reset the (potentially) modified pop-up values
+      chipsTranslateModelValue.value = [];
+    }
+
+    //#endregion
     return {
       getLangLabel,
       hasI18n,
@@ -512,6 +649,15 @@ export default {
       isValidLocalizedTextField,
       baseLangSwitchOptions,
       fieldsHaveContent,
+      // translations chips
+      showTranslatePopUp,
+      chipsTranslateModelValue,
+      chipsTranslateButtonDescription,
+      chipsTranslateValue,
+      isValidLocalizedChipsField,
+      openTranslatePopUp,
+      submitTranslations,
+      closePopUp,
     };
   },
   data() {
@@ -1372,11 +1518,28 @@ export default {
       </template>
       <template
         #label-addition>
-        <!-- @slot Slot to allow for additional elements on the right side of the label row <div> (e.g. language tabs))
-          @binding {string} field-name - the name of the current field for identification purposes -->
-        <slot
-          :field-name="field.name"
-          name="label-addition" />
+        <div>
+          <!-- @slot Slot to allow for additional elements on the right side of the label row <div> (e.g. language tabs))
+            @binding {string} field-name - the name of the current field for identification purposes -->
+          <slot
+            :field-name="field.name"
+            name="label-addition" />
+          <BaseButton
+            v-if="isValidLocalizedChipsField"
+            :text="chipsTranslationTexts.buttonText"
+            :description="chipsTranslateButtonDescription"
+            :disabled="!fieldValueInt.length"
+            :style="{
+              // disable the .base-button set height so it fits the label row
+              minHeight: 'unset',
+            }"
+            :has-background-color="false"
+            icon="translation"
+            icon-size="large"
+            icon-position="right"
+            class="base-form-field-creator__chips-translate-button"
+            @clicked="openTranslatePopUp" />
+        </div>
       </template>
       <template #pre-input-field>
         <!-- @slot slot to add elements within the form field but in a row before the actual input field. for an example see [BaseInput](BaseInput)
@@ -1584,6 +1747,23 @@ export default {
         :url="formFieldXAttrs.subtext.url || ''"
         :value="formFieldXAttrs.subtext.value" />
     </BaseToggle>
+    <!-- CHIPS TRANSLATE POP UP -->
+    <BaseChipsTranslatePopUp
+      v-if="isValidLocalizedChipsField && showTranslatePopUp"
+      v-model="chipsTranslateModelValue"
+      :texts="{
+        headerText: chipsTranslationTexts.popUpHeaderText.replace('{fieldLabel}', labelInt),
+        description: chipsTranslationTexts.popUpDescription,
+        cancelText: chipsTranslationTexts.popUpButtonCancelText,
+        submitText: chipsTranslationTexts.popUpButtonSubmitText,
+        fieldEmptyMessage: chipsTranslationTexts.popUpFieldEmptyMessage,
+      }"
+      :available-locales="availableLocales"
+      :locale-labels="localeLabels"
+      :identifier-property-name="identifierPropertyName"
+      :label-property-name="labelPropertyName"
+      @close="closePopUp"
+      @submit="submitTranslations" />
   </div>
 </template>
 
@@ -1683,6 +1863,13 @@ export default {
 
   .base-form-field-creator__date-fieldset {
     display: contents;
+  }
+
+  .base-form-field-creator__chips-translate-button {
+    @media screen and (max-width: $mobile) {
+      // align button text with row label on mobile
+      margin-bottom: calc(-#{$spacing-small-half} / 2);
+    }
   }
 
   .base-form-field-creator__toggle {
