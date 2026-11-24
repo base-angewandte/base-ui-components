@@ -760,11 +760,11 @@ export default {
             // this only works with first level nested form groups!
             this.dropDownLists[parentFields[0]][name][fieldKey] =  [];
           } else {
+            if (!this.dropDownLists[name]) {
+              this.dropDownLists[name] = {};
+            }
             if (name === 'type') {
               const lowerCasedValue = value.toLowerCase();
-              if (!this.dropDownLists[name]) {
-                this.dropDownLists[name] = {};
-              }
               this.dropDownLists[name][fieldKey] = this.availableTypeOptions
                 .filter(({ label }) => label.toLowerCase().includes(lowerCasedValue));
             } else {
