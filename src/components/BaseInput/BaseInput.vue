@@ -974,6 +974,7 @@ export default {
             <button
               v-if="showRemoveIcon"
               :id="`${idInt}-remove-icon`"
+              :disabled="disabled"
               class="base-input__remove-icon-wrapper"
               @keydown.tab="blurInput"
               @keydown.enter.stop="removeInput"
@@ -1152,6 +1153,10 @@ export default {
 
             &:focus, &:active {
               color: $app-color-secondary;
+            }
+
+            &[disabled] {
+              cursor: default;
             }
 
             .base-input__remove-icon {
