@@ -389,8 +389,8 @@ export default {
       flex-shrink: 0;
 
       .base-multiline-text-input__text-icon {
-        height: 10px;
-        width: 10px;
+        height: $icon-text;
+        width: $icon-text;
         color: $font-color-second;
         fill: $font-color-second;
       }

@@ -22,6 +22,7 @@ import BaseEntrySelector from '@/components/BaseEntrySelector/BaseEntrySelector.
 import BaseExpandBox from './BaseExpandBox/BaseExpandBox.vue';
 import BaseExpandList from './BaseExpandList/BaseExpandList.vue';
 import BaseExpandRow from './BaseExpandRow/BaseExpandRow.vue';
+import BaseExpandTransition from '@/components/BaseExpandTransition/BaseExpandTransition.vue';
 import BaseForm from '@/components/BaseForm/BaseForm.vue';
 import BaseFormFieldCreator from '@/components/BaseFormFieldCreator/BaseFormFieldCreator.vue';
 import BaseFormGroups from '@/components/BaseFormGroups/BaseFormGroups.vue';
@@ -42,6 +43,7 @@ import BaseMenuEntry from '@/components/BaseMenuEntry/BaseMenuEntry.vue';
 import BaseMenuList from '@/components/BaseMenuList/BaseMenuList.vue';
 import BaseMultilineTextInput from '@/components/BaseMultilineTextInput/BaseMultilineTextInput.vue';
 import BaseNavigation from '@/components/BaseNavigation/BaseNavigation.vue';
+import BaseNoWrapper from '@/components/BaseNoWrapper/BaseNoWrapper.vue';
 import BaseOptions from '@/components/BaseOptions/BaseOptions.vue';
 import BasePagination from '@/components/BasePagination/BasePagination.vue';
 import BasePdfViewer from '@/components/BasePdfViewer/BasePdfViewer.vue';
@@ -84,6 +86,7 @@ export {
   BaseExpandBox,
   BaseExpandList,
   BaseExpandRow,
+  BaseExpandTransition,
   BaseForm,
   BaseFormFieldCreator,
   BaseFormGroups,
@@ -104,6 +107,7 @@ export {
   BaseMenuList,
   BaseMultilineTextInput,
   BaseNavigation,
+  BaseNoWrapper,
   BaseOptions,
   BasePagination,
   BasePdfViewer,

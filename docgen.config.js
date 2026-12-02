@@ -20,6 +20,7 @@ const ignore = [
   'components/BaseAdvancedSearch/BaseCollapsedFilterItem.vue',
   'components/BasePdfViewer/BasePdfViewerError.vue',
   'components/BasePdfViewer/BasePdfZoom.vue',
+  'components/BaseForm/BaseFormGroupWrapper.vue',
 ];
 
 const components = globbySync('components/**/Base*.{vue,js,jsx,ts,tsx}', {

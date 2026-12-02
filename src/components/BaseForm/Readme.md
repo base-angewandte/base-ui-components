@@ -20,7 +20,8 @@ Following options are available:
 | additional_prop_required | chips-below                      | `False`                                                                  | `True`, `False`                                                                                                                   | should additional prop options be required                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | default_role             | chips                            | -                                                                        | a contributors uri (as defined in voc bench / skosmos) <br> e.g. http://base.uni-ak.ac.at/portfolio/vocabulary/software_developer | this is relevant for all contributors related fields, in order to save the relevant role, a uri needs to be specified here                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | equivalent               | chips                            | -                                                                        | a field name, e.g. `contributors`                                                                                                 | attribute to indicate that this field is connected to more general field (atm only used for contributors)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| show_label               | groups                           | `False`                                                                  | `True`, `False`                                                                                                                   | indicates if field groups should have a label                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| show_label               | group                            | `False`                                                                  | `True`, `False`                                                                                                                   | indicates if field groups should have a label (if `expandable` is set `True` in is recommended to also have this setting `True`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| expandable               | group                            | `False`                                                                  | `True`, `False`                                                                                                                   | display form group expandable (collapsed on initial render)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | subtext                  | toggle                           | -                                                                        | `{object}`                                                                                                                        | specify object with at mandatory property **value** and optional property **url** (external link) or **source** (internal link) - (atm only used for _fieldType:_ _boolean_)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | form_group               | form-groups*                     | -                                                                        | `{number}`                                                                                                                        | this attribute is relevant for the [BaseFormGroups](BaseFormGroups) wrapper component which can be used to achieve visually distinct form sections.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | form_group_title         | form-groups*                     | -                                                                        | `{string}`                                                                                                                        | this attribute is relevant for the [BaseFormGroups](BaseFormGroups) wrapper component and creates a header above the form section                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
@@ -87,13 +88,27 @@ This is a basic (autocomplete functionality not working here) example how a form
             },
             placeholder: 'aaaaaaa',
           },
+          date_location: {
+            1: {
+              location_description: {
+                invalid: true,
+                errorMessage: 'this is a repeatable group error message',
+              },
+            }
+          },
+          date_location3: {
+            location_description: {
+              invalid: true,
+              errorMessage: 'this is a single group error message',
+            },
+          },
         }"
         language="en"
         :field-loading-id="fieldIsLoading"
         :drop-down-lists="dropDownLists"
         class="form"
         @fetch-autocomplete="fetchAutocomplete">
-      <template #label-addition="{ fieldName, groupNames }">
+      <template #label-addition="{ fieldName, groupNames, index }">
         <template v-if="fieldName === 'isan'">
           test
         </template>
@@ -101,6 +116,7 @@ This is a basic (autocomplete functionality not working here) example how a form
           only for url
         </template>
         <template v-if="groupNames && groupNames.includes('date_location') && fieldName === 'location'">
+          {{ index }}
           using groupNames
         </template>
       </template>
@@ -376,46 +392,12 @@ export default {
                     items: {
                       type: 'object',
                       properties: {
-                        geometry: {
-                          type: 'object',
-                          properties: {
-                            coordinates: {
-                              type: 'array',
-                              items: {
-                                type: 'number',
-                                format: 'float',
-                              },
-                            },
-                            type: {
-                              type: 'string',
-                            },
-                          },
-                          additionalProperties: false,
-                        },
-                        region: {
-                          type: 'string',
-                        },
-                        house_number: {
-                          type: 'string',
-                        },
-                        street: {
-                          type: 'string',
-                        },
-                        postcode: {
-                          type: 'string',
-                        },
-                        locality: {
-                          type: 'string',
-                        },
-                        country: {
-                          type: 'string',
-                        },
                         label: {
-                          type: 'string',
+                          type: 'string'
                         },
-                        source: {
+                        value: {
                           type: 'string',
-                        },
+                        }
                       },
                       additionalProperties: false,
                     },
@@ -437,6 +419,7 @@ export default {
                 field_type: 'group',
                 show_label: false,
                 order: 10,
+                expandable: true,
               },
             },
             date_location2: {
@@ -473,46 +456,12 @@ export default {
                     items: {
                       type: 'object',
                       properties: {
-                        geometry: {
-                          type: 'object',
-                          properties: {
-                            coordinates: {
-                              type: 'array',
-                              items: {
-                                type: 'number',
-                                format: 'float',
-                              },
-                            },
-                            type: {
-                              type: 'string',
-                            },
-                          },
-                          additionalProperties: false,
-                        },
-                        region: {
-                          type: 'string',
-                        },
-                        house_number: {
-                          type: 'string',
-                        },
-                        street: {
-                          type: 'string',
-                        },
-                        postcode: {
-                          type: 'string',
-                        },
-                        locality: {
-                          type: 'string',
-                        },
-                        country: {
-                          type: 'string',
-                        },
                         label: {
-                          type: 'string',
+                          type: 'string'
                         },
-                        source: {
+                        value: {
                           type: 'string',
-                        },
+                        }
                       },
                       additionalProperties: false,
                     },
@@ -534,6 +483,66 @@ export default {
                 field_type: 'group',
                 show_label: true,
                 order: 11,
+              },
+            },
+            date_location3: {
+              type: 'object',
+              properties: {
+                location_description: {
+                  type: 'string',
+                  title: 'Ortsbeschreibung',
+                  'x-attrs': {
+                    placeholder: 'Ortsbeschreibung eintragen',
+                    field_type: 'text',
+                    order: 3,
+                  },
+                },
+                date: {
+                  type: 'string',
+                  title: 'Datum',
+                  additionalProperties: false,
+                  pattern: '^\\d{4}(-(0[1-9]|1[0-2]))?(-(0[1-9]|[12]\\d|3[01]))?$',
+                  'x-attrs': {
+                    field_format: 'half',
+                    field_type: 'date',
+                    date_format: 'date_year',
+                    placeholder: {
+                      date: 'Datum eintragen',
+                    },
+                    order: 1,
+                  },
+                },
+                location: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    properties: {
+                      label: {
+                        type: 'string'
+                      },
+                      value: {
+                        type: 'string',
+                      }
+                    },
+                    additionalProperties: false,
+                  },
+                  title: 'Ort',
+                  'x-attrs': {
+                    field_format: 'half',
+                    field_type: 'chips',
+                    dynamic_autosuggest: true,
+                    source: '/autosuggest/v1/places/',
+                    placeholder: 'Ort eintragen',
+                    order: 2,
+                  },
+                },
+              },
+              title: 'Datum und Ort (not repeatable)',
+              'x-attrs': {
+                field_type: 'group',
+                show_label: true,
+                order: 17,
+                expandable: false,
               },
             },
             location: {
