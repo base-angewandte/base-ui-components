@@ -7,7 +7,6 @@ import vueDevTools from 'vite-plugin-vue-devtools';
 import eslint from 'vite-plugin-eslint2';
 import { nodeResolve } from '@rollup/plugin-node-resolve';
 import dynamicImportVars from '@rollup/plugin-dynamic-import-vars';
-import babel from '@rollup/plugin-babel';
 import { execSync } from 'child_process';
 
 // https://vitejs.dev/config/
@@ -24,15 +23,6 @@ export default defineConfig({
     },
     vue(),
     vueDevTools(),
-    // needed because otherwise we get "SyntaxError: Identifier 'h' has already been declared"
-    // in Nuxt
-    babel({
-      // https://github.com/rollup/plugins/tree/master/packages/babel#babelhelpers
-      // user 'runtime' for libraries for improved code deduplication
-      babelHelpers: 'runtime',
-      // avoid missing source files
-      exclude: ['node_modules/**'],
-    }),
     eslint(),
   ],
   resolve: {

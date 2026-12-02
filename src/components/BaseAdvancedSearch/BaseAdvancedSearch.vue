@@ -1001,7 +1001,7 @@ export default {
       // get the correct filter values list according to component mode
       const modeFilterList = this.mode === 'form' ? this.formFilterList : this.filterList;
       // define variable to store modified filters list to be emitted
-      let searchFilterList = [];
+      let searchFilterList;
       if (this.mode === 'form') {
         searchFilterList = Object.entries(this.formFilterValuesInt)
           // also only keep the filters that have filter values
