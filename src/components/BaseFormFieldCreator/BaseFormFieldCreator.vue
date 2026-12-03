@@ -492,6 +492,9 @@ export default {
         if (isValidLocalizedTextField.value) {
           return fieldValueInt.value?.[activeLanguageTabValue.value] || '';
         }
+        if (fieldType.value === 'multiline') {
+          return fieldValueInt.value.data?.text || '';
+        }
         return fieldValueInt.value;
       },
       /**
@@ -510,7 +513,14 @@ export default {
             fieldValueInt.value[activeLanguageTabValue.value] = inputString;
           }
         } else {
-          fieldValueInt.value = inputString;
+          if (fieldType.value === 'multiline') {
+            fieldValueInt.value = {
+              ...fieldValueInt.value,
+              data: { text: inputString },
+            }
+          } else {
+            fieldValueInt.value = inputString;
+          }
         }
       },
     });
@@ -756,7 +766,7 @@ export default {
      * @returns {boolean}
      */
     multilineHasDropdownOptions() {
-      return !!this.field.items?.properties?.type;
+      return !!(this.field.items?.properties?.type || this.field.properties?.type);
     },
     /**
      * determine if BaseMultilineTextInput has tabs

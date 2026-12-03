@@ -15,7 +15,107 @@ For description of the `x-attrs` the field creation relies on, please see [BaseF
 
 ## Demo
 
-Example for a MultilineTextInput:
+Example for a MultilineTextInput with type:
+
+```vue live
+<template>
+  <div>
+    <BaseFormFieldCreator
+      v-model="value"
+      field-key="aSingleMultilineTextField"
+      :field="fieldJson"
+      label="FormFieldCreator Multiline Text Field"
+      placeholder="Enter Text"
+      :secondary-dropdown="typeList"
+      language="de"
+      :available-locales="['de', 'en']" />
+    <div>{{ value }}</div>
+  </div>
+
+</template>
+
+<script>
+export default {
+  data() {
+    return {
+        fieldJson: {
+            title: 'Text',
+            type: 'object',
+            properties: {
+              type: {
+                type: 'object',
+                properties: {
+                  label: {
+                    type: 'object',
+                    properties: {
+                      en: {
+                        type: 'string',
+                      },
+                      de: {
+                        type: 'string',
+                      },
+                      fr: {
+                        type: 'string',
+                      },
+                    },
+                    additionalProperties: false,
+                  },
+                  source: {
+                    type: 'string',
+                    'x-attrs': {
+                      hidden: true,
+                    },
+                  },
+                },
+                additionalProperties: false,
+                title: 'Typ',
+              },
+              data: {
+                type: 'object',
+                properties: {
+                  text: {
+                    type: 'string',
+                    title: 'Text',
+                  },
+                },
+              },
+            },
+            'x-nullable': true,
+            'x-attrs': {
+              field_type: 'multiline',
+              source_type: '/autosuggest/v1/texttypes/',
+              prefetch: [
+                'source_type',
+              ],
+              order: 4,
+              placeholder: 'Text eintragen',
+              translatable: false,
+              },
+        },
+        typeList: [
+            {
+                label: 'Biography',
+                source: 'http://base.uni-ak.ac.at/portfolio/biography',
+            },
+            {
+                label: 'Announcement',
+                source: 'http://base.uni-ak.ac.at/portfolio/announcement',
+            },
+        ],
+        value: {},
+    }
+    },
+    methods: {
+        setValue(event) {
+            this.value = { ...event };
+        },
+    },
+}
+</script>
+
+```
+
+Example for a MultilineTextInput with type and language switch:
 
 ```vue live
 <template>
