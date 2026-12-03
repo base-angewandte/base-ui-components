@@ -95,5 +95,5 @@ onBeforeUnmount(() => clearTimeout(zoomTimeout));
     @pointerdown.capture="isSliderInteracting = true"
     @pointerup.capture="isSliderInteracting = false"
     @pointercancel.capture="isSliderInteracting = false"
-    @update:model-value="(value) => setZoom(value)" />
+    @update:model-value="setZoom" />
 </template>
