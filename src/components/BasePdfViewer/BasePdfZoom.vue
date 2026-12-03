@@ -1,4 +1,5 @@
 <script setup>
+import { onBeforeUnmount } from "vue";
 import BaseRangeSlider from "@/components/BaseRangeSlider/BaseRangeSlider.vue";
 
 import { useZoom } from "@embedpdf/plugin-zoom/vue";
@@ -62,6 +63,8 @@ function setZoom(zoom) {
         zoomProvides.value.requestZoom(2 ** zoom)
     }, 200)
 }
+
+onBeforeUnmount(() => clearTimeout(zoomTimeout));
 </script>
 
 <template>
