@@ -72,7 +72,12 @@ const plugins = [
     initialDocuments: [{ url: props.src }],
   }),
   createPluginRegistration(ViewportPluginPackage),
-  createPluginRegistration(ScrollPluginPackage),
+  createPluginRegistration(ScrollPluginPackage, {
+    // limits virtual items (~non-visible pages or page spreads) 
+    // to two on either side (down from the default of 4). This 
+    // reduces memory impact at the cost of scrolling smoothness
+    defaultBufferSize: 2,
+  }),
   createPluginRegistration(ZoomPluginPackage, {
     // automatic: the actual document width or the viewport width if it's smaller
     defaultZoomLevel: ZoomMode.Automatic,
