@@ -62,7 +62,17 @@ export default {
           mediaUrl: '/base-ui-components/files/file_example_MP3_700KB.mp3',
         },
         {
-          title: 'Document',
+          title: 'Horizontal PDF',
+          additionalInfo: ['Taken from https://file-examples.com'],
+          mediaUrl: '/base-ui-components/files/file-sample_horizontal_single.pdf',
+        },
+        {
+          title: 'Single Page',
+          additionalInfo: ['Taken from https://file-examples.com'],
+          mediaUrl: '/base-ui-components/files/file-sample_single.pdf',
+        },
+        {
+          title: 'Multi Page',
           additionalInfo: ['Taken from https://file-examples.com'],
           mediaUrl: '/base-ui-components/files/file-sample_150kB.pdf',
         },
