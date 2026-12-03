@@ -48,6 +48,20 @@ const props = defineProps({
 const { provides: zoomProvides, state: zoomState } = useZoom(
   () => props.documentId
 );
+
+let zoomTimeout;
+/**
+ * Call to provides.setZoom, debounced to avoid the performance cost of overlapping renders
+ * @param zoom 
+ */
+function setZoom(zoom) {
+    if(zoomTimeout !== undefined) {
+        clearTimeout(zoomTimeout);
+    }
+    zoomTimeout = setTimeout(() => {
+        zoomProvides.value.requestZoom(2 ** zoom)
+    }, 200)
+}
 </script>
 
 <template>
@@ -57,5 +71,5 @@ const { provides: zoomProvides, state: zoomState } = useZoom(
     :max="Math.round(Math.log2(max))"
     :step="logStep"
     :model-value="Math.log2(zoomState.currentZoomLevel)"
-    @update:model-value="(value) => zoomProvides.requestZoom(2 ** value)" />
+    @update:model-value="(value) => setZoom(value)" />
 </template>
