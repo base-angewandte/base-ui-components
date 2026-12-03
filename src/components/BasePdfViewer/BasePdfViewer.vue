@@ -224,22 +224,28 @@ function handleViewportDragStart(event) {
             <!--^ Viewport is the element that contains the pages. embedPDF adds 
             inline sizes here, so the fill class is redundant, but left here for 
             the sake of clarity and ensurance -->
-            <ZoomGestureWrapper :document-id="activeDocumentId">
-              <Scroller :document-id="activeDocumentId">
-                <template #default="{ page }">
-                  <div
-                    :style="{
-                      width: page.width + 'px',
-                      height: page.height + 'px',
-                    }">
-                    <!-- The RenderLayer is responsible for drawing the page -->
-                    <RenderLayer
-                      :document-id="activeDocumentId"
-                      :page-index="page.pageIndex" />
-                  </div>
-                </template>
-              </Scroller>
-            </ZoomGestureWrapper>
+            <div class="cover-parent center-left">
+              <!--
+              ^ embedPDF handles horizontal positioning through a margin-left, 
+              so we just need to center vertically 
+              -->
+              <ZoomGestureWrapper :document-id="activeDocumentId">
+                <Scroller :document-id="activeDocumentId">
+                  <template #default="{ page }">
+                    <div
+                      :style="{
+                        width: page.width + 'px',
+                        height: page.height + 'px',
+                      }">
+                      <!-- The RenderLayer is responsible for drawing the page -->
+                      <RenderLayer
+                        :document-id="activeDocumentId"
+                        :page-index="page.pageIndex" />
+                    </div>
+                  </template>
+                </Scroller>
+              </ZoomGestureWrapper>
+            </div>
           </Viewport>
         </div>
       </DocumentContent>
@@ -253,6 +259,24 @@ function handleViewportDragStart(event) {
 .fill-parent {
   width: 100%;
   height: 100%;
+}
+
+/*
+ * Fills the parent and allowing overfilling
+ */
+.cover-parent {
+  width: max-content;
+  height: max-content;
+  min-width: 100%;
+  min-height: 100%;
+}
+
+.center-left {
+  display: grid;
+  // center along column axis
+  align-items: center;
+  // put them at the start of the row without stretching/compressing
+  justify-items: start;
 }
 
 .new-layout-context {
