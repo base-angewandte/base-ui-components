@@ -151,8 +151,8 @@ const filename = computed(() => props.src?.split("/").pop());
           class="fill-parent new-layout-context">
           <BasePdfZoom
             :document-id="activeDocumentId"
-            :min-zoom="minZoom"
-            :max-zoom="maxZoom"
+            :min="minZoom"
+            :max="maxZoom"
             class="top-left-matching-viewport box-shadow-with-hover" />
           <Viewport
             :document-id="activeDocumentId"
