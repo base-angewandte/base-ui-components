@@ -102,8 +102,7 @@ const plugins = [
     defaultBufferSize: 2,
   }),
   createPluginRegistration(ZoomPluginPackage, {
-    // automatic: the actual document width or the viewport width if it's smaller
-    defaultZoomLevel: ZoomMode.Automatic,
+    defaultZoomLevel: ZoomMode.FitPage,
     minZoom,
     maxZoom,
   }),
