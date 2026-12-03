@@ -421,20 +421,23 @@ function hasValues(values, fieldSchema) {
         </template>
         <template
           #below-form-group>
-          <BaseButton
-            v-if="isGroupRepeatable && fieldGroupsHaveContent[index] || valueListLength > 1"
-            :text="valueListLength > 1 ? removeButtonText : clearButtonText"
-            icon="remove"
-            icon-position="right"
-            class="base-form-group-wrapper__repeatable-button base-form-group-wrapper__remove-button"
-            @clicked="removeFieldGroup(index)" />
-          <BaseButton
-            v-if="isGroupRepeatable"
-            :text="addButtonText"
-            icon="plus"
-            icon-position="right"
-            class="base-form-group-wrapper__repeatable-button base-form-group-wrapper__add-button"
-            @clicked="addFieldGroup(index)" />
+          <div
+            class="base-form-group-wrapper__repeatable-buttons">
+            <BaseButton
+              v-if="isGroupRepeatable && fieldGroupsHaveContent[index] || valueListLength > 1"
+              :text="valueListLength > 1 ? removeButtonText : clearButtonText"
+              icon="remove"
+              icon-position="right"
+              class="base-form-group-wrapper__repeatable-button base-form-group-wrapper__remove-button"
+              @clicked="removeFieldGroup(index)" />
+            <BaseButton
+              v-if="isGroupRepeatable"
+              :text="addButtonText"
+              icon="plus"
+              icon-position="right"
+              class="base-form-group-wrapper__repeatable-button base-form-group-wrapper__add-button"
+              @clicked="addFieldGroup(index)" />
+          </div>
         </template>
       </BaseFormFieldCreator>
     </component>
@@ -518,20 +521,24 @@ function hasValues(values, fieldSchema) {
 
   .base-form-group-wrapper__repeatable-container {
     // set color here so button:hover color is not overwritten
-    color: $font-color-second;
-    .base-form-group-wrapper__repeatable-button {
-      background: white;
-      margin-right: auto;
-      margin-left: -$spacing;
+    .base-form-group-wrapper__repeatable-buttons {
+      color: $font-color-second;
+      .base-form-group-wrapper__repeatable-button {
+        background: white;
+        margin-right: auto;
+        margin-left: -$spacing;
 
-      &.base-form-group-wrapper__remove-button {
-        margin-top: $spacing-small-half;
-        margin-bottom: -$spacing-small-half;
-      }
-      &.base-form-group-wrapper__add-button {
-        margin-bottom: $spacing-small-half;
+        &.base-form-group-wrapper__remove-button {
+          margin-top: $spacing-small-half;
+          margin-bottom: -$spacing-small-half;
+        }
+        &.base-form-group-wrapper__add-button {
+          margin-bottom: $spacing-small-half;
+        }
       }
     }
+
+
   }
   .base-form-group-wrapper__slot-text-before {
     margin-right: $spacing-small;
