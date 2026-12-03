@@ -60,6 +60,7 @@ function setZoom(zoom) {
         clearTimeout(zoomTimeout);
     }
     zoomTimeout = setTimeout(() => {
+        zoomTimeout = undefined
         zoomProvides.value.requestZoom(2 ** zoom)
     }, 200)
 }
