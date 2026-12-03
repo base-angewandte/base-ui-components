@@ -58,10 +58,10 @@ const props = defineProps({
 });
 
 // Defines the minimum zoom level. Zoom happens in log-space, hence the `**`
-const minZoom = 2 ** -6;
+const minZoom = 2 ** -3;
 
 // Defines the maximum zoom level. Zoom happens in log-space, hence the `**`
-const maxZoom = 2 ** 6;
+const maxZoom = 2 ** 3;
 
 // 1. Initialize the engine with the Vue composable
 const { engine, isLoading, error } = usePdfiumEngine();

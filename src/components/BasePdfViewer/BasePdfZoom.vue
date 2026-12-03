@@ -24,7 +24,7 @@ const props = defineProps({
    */
   min: {
     type: Number,
-    default: 2 ** -6,
+    default: 2 ** -3,
   },
 
   /**
@@ -32,7 +32,7 @@ const props = defineProps({
    */
   max: {
     type: Number,
-    default: 2 ** 6,
+    default: 2 ** 3,
   },
 
   /**
