@@ -1,5 +1,5 @@
 <script setup>
-import { onBeforeUnmount } from "vue";
+import { onBeforeUnmount, ref, watch } from "vue";
 import BaseRangeSlider from "@/components/BaseRangeSlider/BaseRangeSlider.vue";
 
 import { useZoom } from "@embedpdf/plugin-zoom/vue";
@@ -50,12 +50,29 @@ const { provides: zoomProvides, state: zoomState } = useZoom(
   () => props.documentId
 );
 
+const sliderValue = ref(0);
+/* Used to prevent the zoomState watcher from resetting the handle if a 
+ * debounced zoom request finishes while the pointer is still down.
+*/
+const isSliderInteracting = ref(false);
 let zoomTimeout;
+
+watch(
+  [() => zoomState.value.currentZoomLevel, isSliderInteracting],
+  ([currentZoomLevel, isInteracting]) => {
+    if (!isInteracting && zoomTimeout === undefined) {
+      sliderValue.value = Math.log2(currentZoomLevel);
+    }
+  },
+  { immediate: true }
+);
+
 /**
  * Call to provides.setZoom, debounced to avoid the performance cost of overlapping renders
- * @param zoom 
+ * @param zoom
  */
 function setZoom(zoom) {
+    sliderValue.value = zoom;
     if(zoomTimeout !== undefined) {
         clearTimeout(zoomTimeout);
     }
@@ -74,6 +91,9 @@ onBeforeUnmount(() => clearTimeout(zoomTimeout));
     :min="Math.round(Math.log2(min))"
     :max="Math.round(Math.log2(max))"
     :step="logStep"
-    :model-value="Math.log2(zoomState.currentZoomLevel)"
+    :model-value="sliderValue"
+    @pointerdown.capture="isSliderInteracting = true"
+    @pointerup.capture="isSliderInteracting = false"
+    @pointercancel.capture="isSliderInteracting = false"
     @update:model-value="(value) => setZoom(value)" />
 </template>
