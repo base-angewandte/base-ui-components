@@ -46,6 +46,19 @@ export default {
       default: () => [],
     },
     /**
+     * if `x-attrs.translatable` is set provide labels for locale displays
+     * (type 'text', 'autocomplete', 'multiline', 'chips', 'chips-below')
+     *
+     * should be an object with all values of `availableLocales` as key and a label string as value
+     */
+    localeLabels : {
+      type: Object,
+      default: () => ({
+        en: 'English',
+        de: 'German',
+      }),
+    },
+    /**
      * an id for field groups to still have unique field ids
      */
     formId: {
@@ -144,6 +157,10 @@ export default {
      * Options for all input types (except `boolean`):
      * **clearInput**: text read for remove input icon if prop `clearable` is set `true`
      *
+     * Options for types 'text', 'autocomplete', 'multiline':
+     * **inputLangSwitchLabel**: add a language switch buttons legend (needed if `x-attrs.translatable`
+     *  is set `true`). use string '{fieldLabel}' to include the field label in the text.
+     *
      * Options for inputs type `autocomplete`, `chips`, `chips-below`:
      * **loaderActive**: text that is announced when options are being fetched (prop
      *  `isLoading` is set `true`)
@@ -152,6 +169,11 @@ export default {
      * **optionToRemoveSelected**: text read when option is marked active for removal (by using
      *  backspace in empty input field). string {label} could be added to be replaced
      *  by the actual chip label (value in [`labelPropertyName`])
+     *
+     * Options for inputs type `chips`:
+     * **translationsButtonDescription**: add a more descriptive text that also includes the field name for the
+     *  translations button (if `x-attrs.translatable` is set `true`). use string '{fieldLabel}' to
+     *  include the field label in the text.
      *
      * Options for inputs type `chips`, `chips-below`:
      * **resultsRetrieved**: text that is announced when results were retrieved (drop down
@@ -170,7 +192,34 @@ export default {
         optionAdded: 'option {label} added to selected list.',
         optionToRemoveSelected: 'option {label} from selected list marked for removal. Press delete or backspace to remove.',
         optionRemoved: 'option {label} removed.',
+        inputLangSwitchLabel: 'Switch {fieldlabel} input language',
+        translationsButtonDescription: 'show and edit translations for {fieldLabel} values',
       }),
+    },
+    /**
+     * add text customization (and internationalization!) for the chips translate feature here
+     * **buttonText**: text displayed for the translations button triggering the pop-up
+     * **popUpHeaderText**: pop up header text
+     * **popUpDescription**: description displayed in the pop-up
+     * **popUpButtonCancelText**: button text for left pop up button
+     * **popUpButtonSubmitText**: button text used for the right pop-up button
+     * **popUpFieldEmptyMessage** message displayed if input field is left empty
+     */
+    chipsTranslationTexts: {
+      type: Object,
+      default: () => ({
+        buttonText: 'Translations',
+        popUpHeaderText: 'Translations for field {fieldLabel}',
+        popUpDescription: 'Edit translations for custom values and view translations for controlled vocabulary here.',
+        popUpButtonCancelText: 'Cancel',
+        popUpButtonSubmitText: 'Submit Changes',
+        popUpFieldEmptyMessage: 'Field can not be left empty',
+      }),
+      validator: (val) => {
+        const requiredKeys = ['buttonText', 'popUpHeaderText', 'popUpDescription', 'popUpButtonCancelText', 'popUpButtonSubmitText', 'popUpFieldEmptyMessage'];
+        const propKeys = Object.keys(val);
+        return requiredKeys.length === propKeys.length && !requiredKeys.some((key) => !propKeys.includes(key));
+      }
     },
   },
   emits: ['update:model-value', 'input-complete', 'fetch-autocomplete', 'form-mounted'],

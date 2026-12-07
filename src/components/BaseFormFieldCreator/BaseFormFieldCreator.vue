@@ -1,5 +1,5 @@
 <script>
-import { defineAsyncComponent, toRef } from 'vue';
+import { computed, defineAsyncComponent, ref, toRef, watch } from 'vue';
 import { useI18n } from '@/composables/useI18n.js';
 import { useExtractAttrs } from '@/composables/useExtractAttrs.js';
 
@@ -10,11 +10,15 @@ import { useExtractAttrs } from '@/composables/useExtractAttrs.js';
 export default {
   name: 'BaseFormFieldCreator',
   components: {
+    BaseSwitchButton: defineAsyncComponent(() => import('@/components/BaseSwitchButton/BaseSwitchButton.vue')),
     BaseDropDown: defineAsyncComponent(() => import('@/components/BaseDropDown/BaseDropDown.vue')),
     BaseDateInput: defineAsyncComponent(() => import('@/components/BaseDateInput/BaseDateInput.vue')),
     BaseToggle: defineAsyncComponent(() => import('@/components/BaseToggle/BaseToggle.vue')),
     BaseLink: defineAsyncComponent(() => import('@/components/BaseLink/BaseLink.vue')),
     BaseInsertTextAsHtml: defineAsyncComponent(() => import('@/components/BaseInsertTextAsHtml/BaseInsertTextAsHtml.vue')),
+    BaseIcon: defineAsyncComponent(() => import('@/components/BaseIcon/BaseIcon.vue')),
+    BaseChipsTranslatePopUp: defineAsyncComponent(() => import('@/components/BaseFormFieldCreator/BaseChipsTranslatePopUp.vue')),
+    BaseButton: defineAsyncComponent(() => import('@/components/BaseButton/BaseButton.vue')),
   },
   inheritAttrs: false,
   props: {
@@ -126,6 +130,19 @@ export default {
     availableLocales: {
       type: Array,
       default: () => [],
+    },
+    /**
+     * if `x-attrs.translatable` is set provide labels for locale displays
+     * (type 'text', 'autocomplete', 'multiline', 'chips', 'chips-below')
+     *
+     * should be an object with all values of `availableLocales` as key and a label string as value
+     */
+    localeLabels : {
+      type: Object,
+      default: () => ({
+        en: 'English',
+        de: 'German',
+      }),
     },
     /**
      * set a sorting text
@@ -250,6 +267,10 @@ export default {
      * Options for all input types (except `boolean`):
      * **clearInput**: text read for remove input icon if prop `clearable` is set `true`
      *
+     * Options for types 'text', 'autocomplete', 'multiline':
+     * **inputLangSwitchLabel**: add a language switch buttons legend (needed if `x-attrs.translatable`
+     *  is set `true`). use string '{fieldLabel}' to include the field label in the text.
+     *
      * Options for inputs type `autocomplete`, `chips`, `chips-below`:
      * **loaderActive**: text that is announced when options are being fetched (prop
      *  `isLoading` is set `true`)
@@ -258,6 +279,11 @@ export default {
      * **optionToRemoveSelected**: text read when option is marked active for removal (by using
      *  backspace in empty input field). string {label} could be added to be replaced
      *  by the actual chip label (value in [`labelPropertyName`])
+     *
+     * Options for inputs type `chips`:
+     * **translationsButtonDescription**: add a more descriptive text that also includes the field name for the
+     *  translations button (if `x-attrs.translatable` is set `true`). use string '{fieldLabel}' to
+     *  include the field label in the text.
      *
      * Options for inputs type `chips`, `chips-below`:
      * **resultsRetrieved**: text that is announced when results were retrieved (drop down
@@ -281,7 +307,34 @@ export default {
         optionToRemoveSelected: 'option {label} from selected list marked for removal. Press delete or backspace to remove.',
         optionRemoved: 'option {label} removed.',
         fieldGroupLabel: 'form field group',
+        inputLangSwitchLabel: 'Switch {fieldlabel} input language',
+        translationsButtonDescription: 'show and edit translations for {fieldLabel} values',
       }),
+    },
+    /**
+     * add text customization (and internationalization!) for the chips translate feature here
+     * **buttonText**: text displayed for the translations button triggering the pop-up
+     * **popUpHeaderText**: pop up header text
+     * **popUpDescription**: description displayed in the pop-up
+     * **popUpButtonCancelText**: button text for left pop up button
+     * **popUpButtonSubmitText**: button text used for the right pop-up button
+     * **popUpFieldEmptyMessage** message displayed if input field is left empty
+     */
+    chipsTranslationTexts: {
+      type: Object,
+      default: () => ({
+        buttonText: 'Translations',
+        popUpHeaderText: 'Translations for field {fieldLabel}',
+        popUpDescription: 'Edit translations for custom values and view translations for controlled vocabulary here.',
+        popUpButtonCancelText: 'Cancel',
+        popUpButtonSubmitText: 'Submit Changes',
+        popUpFieldEmptyMessage: 'Field can not be left empty',
+      }),
+      validator: (val) => {
+        const requiredKeys = ['buttonText', 'popUpHeaderText', 'popUpDescription', 'popUpButtonCancelText', 'popUpButtonSubmitText', 'popUpFieldEmptyMessage'];
+        const propKeys = Object.keys(val);
+        return requiredKeys.length === propKeys.length && !requiredKeys.some((key) => !propKeys.includes(key));
+      }
     },
   },
   emits: ['input-complete', 'fetch-autocomplete', 'update:model-value'],
@@ -299,6 +352,291 @@ export default {
       ]
     });
 
+    //#region ----- INPUT VALUE HANDLING -----
+    /**
+     * internal representation of field value
+     * @type {any}
+     */
+    const fieldValueInt = ref(null);
+    //#endregion */
+
+    //#region ----- FORM FIELD ATTRIBUTES -----
+    /**
+     * consider different sources for displaying the input field label, priorities:
+     * 1. label set directly via props
+     * 2. label set via props `fieldProps`
+     * 3. the openAPI field `title`
+     * 4. a vue-i18n key in the form of 'form.[fieldkey]'
+     * 5. if everything else fails the fieldkey will be returned
+     * @type {ComputedRef<*>}
+     */
+    const labelInt = computed(() => {
+      if (props.label || props.fieldProps.label) {
+        return props.label || props.fieldProps.label;
+      }
+      return props.field.title || getI18nTerm(props.field.name ? `form.${props.field.name}` : props.field.name);
+    });
+    /**
+     * provides the x-attrs of the form field schema definition
+     * (x-attrs should exist however just in case if not return an empty object
+     *  so that ['x-attrs'][xAttrProperty] does not throw errors)
+     * @type {ComputedRef<Object>}
+     */
+    const formFieldXAttrs = computed(() => props.field['x-attrs'] || {});
+
+    /**
+     * parse the field type from x-attrs - if not set assume it is 'text'
+     * @type {ComputedRef<string>}
+     */
+    const fieldType = computed(() => formFieldXAttrs.value.field_type || 'text');
+    //#endregion
+
+    //#region ----- TRANSLATE COMMON -----
+    /**
+     * flag for localization feature, retrieving value from x-attrs
+     * @type {ComputedRef<*>}
+     */
+    const isTranslatable = computed(() => formFieldXAttrs.value.translatable);
+    /**
+     * since props validator can not access other props (like `availableLocales`) we are doing
+     *  validation of prop `localeLabels` manually here
+     */
+    watch(() => props.localeLabels, (value) => {
+      // only necessary if translatable
+      if (!isTranslatable.value) return;
+      const labelKeys = Object.keys(value);
+      if (!props.availableLocales.every((lang) => labelKeys.includes(lang))) {
+        console.warn(`Prop 'localeLabels' should contain labels for all locales available via 'availableLocales' prop! Available Locales: ${props.availableLocales.join(', ')} // Available Labels: ${labelKeys.join(', ')}`);
+      }
+    }, { immediate: true });
+    //#endregion
+
+    //#region ----- TRANSLATE TEXT FIELDS (TEXT, AUTOCOMPLETE, MULTILINE) -----
+    /**
+     * currently active language tab
+     * @type {Ref<UnwrapRef<string>, UnwrapRef<string> | string>}
+     */
+    const activeLanguageTabValue = ref(props.availableLocales.includes(props.language)
+      ? props.language : props.availableLocales[0]);
+    /**
+     * get a label for the tab switch button (ideally set via props.assistiveText)
+     * @type {ComputedRef<string>}
+     */
+    const switchButtonLabel = computed(() => {
+      const switchLabel = props.assistiveText?.inputLangSwitchLabel || '';
+      // check if label was set and provide hint in console if not
+      if (!switchLabel) {
+        // concerning `props.field.name || labelInt.value` prefer field key - however that is only added in BaseForm and might not always be available
+        // so alternatively use label value!
+        console.warn(`Field ${props.field.name || labelInt.value} is localizable but the switch button label is not set! Please add a text string for prop 'assistiveText.inputLangSwitchLabel.'`);
+      }
+      // either way include field name in the label
+      return (switchLabel).replace('{fieldlabel}', labelInt.value) || 'Switch language';
+    });
+    /**
+     * determines if the field is a valid localizable field according to openAPI schema
+     * caveat: this is currently not 100% possible for multiline fields (we only are attempting
+     *  rudimentary checks for Portfolio 'text' fields now, needs to be adapted if we ever get multiline
+     *  fields with a different structure)
+     * @type {ComputedRef<boolean>}
+     */
+    const isValidLocalizedTextField = computed(() => {
+      // check if field config is set translatable and has the correct type otherwise just return default value
+      if (!isTranslatable.value
+        || !['text', 'autocomplete', 'multiline'].includes(fieldType.value)) return false;
+      // if set translatable check
+      // 1. if type is correct (object or array if field is repeatable)
+      // 2. if object has properties 'de' and 'en'
+      // 3. or is multiline 'text' field (see below for details)
+      if (isTranslatable.value) {
+        const jsonFieldType = props.field.type;
+        const isFieldRepeatable = jsonFieldType === 'array';
+        const fieldProps = isFieldRepeatable ? props.field.items?.properties : props.field.properties;
+        if ((isFieldRepeatable && jsonFieldType !== 'array')
+          || (!isFieldRepeatable && jsonFieldType !== 'object')
+          || (fieldType.value !== 'multiline' && !props.availableLocales.every((lang) => Object.hasOwn(fieldProps, lang)))
+          // TODO: this is now a very specialized check for the structure our multiline fields have for Portfolio 'text' fields
+          // should we ever have a different structure this needs to be adapted!!
+          // if field is multiline then it needs to 1. have a property 'data' that is type array and
+          || (fieldType.value === 'multiline' && (!fieldProps.data?.items?.properties
+            // 2. data fields need to have the properties 'text' and 'language'
+            || !['text', 'language'].every((prop) => Object.hasOwn(fieldProps.data.items.properties, prop))))) {
+          // if data structure is not right issue a warning and just return the original value
+          // concerning `props.field.name || labelInt.value` prefer field key - however that is only added in BaseForm and might not always be available
+          // so alternatively use label value!
+          console.warn(`Form field ${props.field.name || labelInt.value} is configured translatable but data type does not match the necessary requirements! Please provide an object with properties: ${props.availableLocales.join(', ')}!`);
+          return false;
+        }
+      }
+      return true;
+    });
+    /**
+     * generate the config needed by BaseTabSwitch
+     * @type {ComputedRef<{label: *, value: *}[]>}
+     */
+    const baseLangSwitchOptions = computed(() => props.availableLocales
+      .map((locale) => ({
+        label: props.localeLabels[locale],
+        value: locale,
+      })))
+    /**
+     * we need to handle the mapping between input string and translatable value object here
+     * @type {WritableComputedRef<string, string>}
+     */
+    const textFieldInputValue = computed({
+      /**
+       * get the localized value for text input fields with translate feature
+       * @returns {string}
+       */
+      get() {
+        if (isValidLocalizedTextField.value) {
+          return fieldValueInt.value?.[activeLanguageTabValue.value] || '';
+        }
+        if (fieldType.value === 'multiline') {
+          return fieldValueInt.value.data?.text || '';
+        }
+        return fieldValueInt.value;
+      },
+      /**
+       *
+       * @param {string} inputString
+       */
+      set(inputString) {
+        if (isValidLocalizedTextField.value) {
+          // special case multiline - do not overwrite other properties (e.g. type)
+          if (fieldType.value === 'multiline') {
+            fieldValueInt.value = {
+              ...fieldValueInt.value,
+              [activeLanguageTabValue.value]: inputString,
+            }
+          } else {
+            fieldValueInt.value[activeLanguageTabValue.value] = inputString;
+          }
+        } else {
+          if (fieldType.value === 'multiline') {
+            fieldValueInt.value = {
+              ...fieldValueInt.value,
+              data: { text: inputString },
+            }
+          } else {
+            fieldValueInt.value = inputString;
+          }
+        }
+      },
+    });
+    const fieldsHaveContent = computed(() => {
+      return props.availableLocales.reduce((prev, lang) => ({
+        ...prev,
+        [lang]: fieldValueInt.value?.data?.[lang] || fieldValueInt.value?.[lang],
+      }), {});
+    });
+    //#endregion
+
+    //#region ----- TRANSLATE CHIPS -----
+    /**
+     * handle pop up visibility
+     * @type {Ref<UnwrapRef<boolean>, UnwrapRef<boolean> | boolean>}
+     */
+    const showTranslatePopUp = ref(false);
+    /**
+     * chips list sent to the translation pop-up, who's values are altered in the
+     * pop-up
+     * @type {Ref<UnwrapRef<Object[]>, UnwrapRef<Object[]> | Object[]>}
+     */
+    const chipsTranslateModelValue = ref([]);
+    /**
+     * add field label to the translations button description
+     * @type {ComputedRef<string>}
+     */
+    const chipsTranslateButtonDescription = computed(() => {
+      return props.assistiveText.translationsButtonDescription.replace('{fieldLabel}', labelInt.value);
+    })
+    /**
+     * separate computed variable so values are just mapped once and not on
+     * every pop-up open
+     * TODO: is this better (but it means re-compute on every fieldValueInt change) or
+     *  on pop-up open?
+     * @type {ComputedRef<Object[]>}
+     */
+    const chipsTranslateValue = computed(() => {
+      // map the value list to the structure needed by pop up
+      return fieldValueInt.value.map((val) => {
+        // if its controlled vocabulary use the value as is
+        if (val[props.identifierPropertyName]) return val;
+        // otherwise label is only set in one locale (the current props.language) by BaseChipsInput
+        // (e.g. { label: { de: 'string' } }) so we need to fill other locales as well
+        // get the label object
+        const labelValues = val[props.labelPropertyName] || {};
+        // get the value that is filled
+        // a) if locale was not switched label is filled in the currently set language
+        const filledLabelString = labelValues[props.language]
+          // b) else try to find a value in any other available locale
+          || labelValues[props.availableLocales.find((lang) => !!labelValues[lang])]
+          // c) if something is completely wrong and labelValues is actually a string use that one
+          // or d) set empty string
+          || (typeof labelValues === 'string' ? labelValues : '');
+        return ({
+          ...val,
+          // replace the label values with object values for all available locales
+          [props.labelPropertyName]: Object.fromEntries(props.availableLocales.map((lang) => {
+            return [lang, labelValues[lang] || filledLabelString || ''];
+          }))
+        });
+      });
+    });
+    /**
+     * validation for chips translate feature, only show translation button if it passes,
+     * otherwise warning to console
+     * @type {ComputedRef<boolean>}
+     */
+    const isValidLocalizedChipsField = computed(() => {
+      if (!isTranslatable.value || fieldType.value !== 'chips') return false;
+      const formFieldProperties = props.field.items?.properties || props.field.properties;
+      // IF field is translatable (set via x-attrs) the following conditions must be met:
+      if (isTranslatable.value
+        // field must be an object or an array of objects
+        && !(['object', 'array'].includes(props.field.type)
+          // that includes a property with [labelPropertyName]
+          && formFieldProperties && Object.hasOwn(formFieldProperties, props.labelPropertyName)
+          // [labelPropertyName] must again be an object
+          && formFieldProperties[props.labelPropertyName].type === 'object'
+          // with properties covering all `props.availableLocales` (most likely 'de' and 'en')
+          && props.availableLocales.every((lang) => Object.hasOwn(formFieldProperties[props.labelPropertyName].properties, lang)))) {
+        // otherwise issue a warning
+        // concerning `props.field.name || labelInt.value` prefer field key - however that is only added in BaseForm and might not always be available
+        // so alternatively use label value!
+        console.warn(`Form field ${props.field.name || labelInt.value} is configured translatable but data type does not match the necessary requirements! Please provide a '${props.labelPropertyName}' object with properties: ${props.availableLocales.join(', ')}!`);
+        return false;
+      }
+      return true;
+    });
+    /**
+     * function called on translate pop-up open
+     */
+    function openTranslatePopUp() {
+      // set the pop up form field values, update with latest computed values before
+      // pop-up is opened
+      chipsTranslateModelValue.value = JSON.parse(JSON.stringify(chipsTranslateValue.value));
+      // show pop-up
+      showTranslatePopUp.value = true;
+    }
+    /**
+     * function called when translate pop up changes are submitted
+     */
+    function submitTranslations() {
+      fieldValueInt.value = chipsTranslateModelValue.value;
+      showTranslatePopUp.value = false;
+    }
+    /**
+     * function called when translate pop up changes are dismissed by 'cancel' or 'x'
+     */
+    function closePopUp() {
+      showTranslatePopUp.value = false;
+      // reset the (potentially) modified pop-up values
+      chipsTranslateModelValue.value = [];
+    }
+
+    //#endregion
     return {
       getLangLabel,
       hasI18n,
@@ -306,15 +644,34 @@ export default {
       setLangLabels,
       rootAttrs,
       forwardAttrs,
+      // input value handling
+      fieldValueInt,
+      // form field attributes
+      labelInt,
+      formFieldXAttrs,
+      fieldType,
+      // translations general
+      isTranslatable,
+      // translations text,
+      textFieldInputValue,
+      switchButtonLabel,
+      activeLanguageTabValue,
+      isValidLocalizedTextField,
+      baseLangSwitchOptions,
+      fieldsHaveContent,
+      // translations chips
+      showTranslatePopUp,
+      chipsTranslateModelValue,
+      chipsTranslateButtonDescription,
+      chipsTranslateValue,
+      isValidLocalizedChipsField,
+      openTranslatePopUp,
+      submitTranslations,
+      closePopUp,
     };
   },
   data() {
     return {
-      /**
-       * internal representation of field value
-       * @type {any}
-       */
-      fieldValueInt: null,
       /**
        * variable for current text input in chips fields
        * @type {string}
@@ -409,7 +766,7 @@ export default {
      * @returns {boolean}
      */
     multilineHasDropdownOptions() {
-      return !!this.field.items?.properties?.type;
+      return !!(this.field.items?.properties?.type || this.field.properties?.type);
     },
     /**
      * determine if BaseMultilineTextInput has tabs
@@ -492,11 +849,6 @@ export default {
       return dropDownLists && dropDownLists[fieldName]
         ? dropDownLists[fieldName] : dropDownLists;
     },
-    formFieldXAttrs() {
-      // x-attrs should exist however just in case if not return an empty object
-      // so that ['x-attrs'][xAttrProperty] does not throw errors
-      return this.field['x-attrs'] || {};
-    },
     // the type default for texts field
     textTypeDefault() {
       return {
@@ -524,13 +876,6 @@ export default {
         && this.fieldType.includes('chips')
         && this.field.type === 'object');
     },
-    // check if label was specified - if not defer from title or check if there is a localized term
-    labelInt() {
-      if (this.label || this.fieldProps.label) {
-        return this.label || this.fieldProps.label;
-      }
-      return this.field.title || this.getI18nTerm(this.field.name ? `form.${this.field.name}` : this.field.name);
-    },
     // check if placeholder was specified - if not defer from
     // title or check if there is a localized term
     placeholderInt() {
@@ -539,10 +884,6 @@ export default {
       }
       const internalPlaceholder = this.formFieldXAttrs.placeholder || '';
       return internalPlaceholder || `${this.hasI18n ? this.getI18nTerm('form.select') : 'Select'} ${this.labelInt}`;
-    },
-    // compute field type
-    fieldType() {
-      return this.formFieldXAttrs.field_type || 'text';
     },
     tabs() {
       if (this.field.items && this.field.items.properties && this.field.items.properties.data
@@ -685,28 +1026,6 @@ export default {
       }
     },
     /**
-     * assign input to BaseInput, BaseAutocompleteInput or BaseMultilineTextInput
-     * since the BaseMultilineTextInput model value is just returning the input (if tabs are set
-     *  in the form { [tab1]: 'string', [tab2]: 'string' } or otherwise a plain string)
-     *  we also need to consider the type available here in BaseFormFieldCreator and
-     *  make sure it is not overwritten
-     * @param {Object|string} multilineText
-     */
-    setInputValue(multilineText) {
-      // check if input is type 'multiline' and if the multiline text input
-      // has drop down options or tabs - in this case the multilineText has to be
-      // an object!
-      if (this.fieldType === 'multiline' && (this.multilineHasDropdownOptions
-        || this.multilineHasTabs)) {
-        // assign this object so that potential 'type' does not get overwritten
-        this.fieldValueInt = { ...this.fieldValueInt, ...JSON.parse(JSON.stringify(multilineText)) };
-      } else {
-        // else we assume the returned input value is just a string or number and can be assigned
-        // directly
-        this.fieldValueInt = multilineText;
-      }
-    },
-    /**
      * called by chips input autocomplete
      * @param {Object} event - the spread object emitted
      * @property {string} event.value - the string in the input field
@@ -813,22 +1132,16 @@ export default {
       v-if="fieldType !== 'date' && fieldType !== 'chips'
         && fieldType !== 'chips-below' && fieldType !== 'group'
         && fieldType !== 'boolean'"
+      v-model="textFieldInputValue"
       :input-id="fieldKey"
       v-bind="fieldPropsInt"
       :label="labelInt"
       :show-label="fieldProps.showLabel !== undefined ? fieldProps.showLabel : showLabel"
       :placeholder="placeholderInt"
-      :tabs="fieldType === 'multiline' ? tabs : undefined"
-      :tab-labels="fieldType === 'multiline'
-        ? fieldProps.tabLabels || tabs.map(tab => getI18nTerm(tab)) : null"
-      :tabs-legend="fieldType === 'multiline'
-        ? fieldProps.tabsLegend || getI18nTerm('form.textTabsLegend') : null"
-      :active-tab="fieldType === 'multiline' ? activeTab : undefined"
       :list="fieldType === 'autocomplete'
         ? dropDownList?.length ? dropDownList : fieldProps.list || [] : null"
       :is-loading="autocompleteLoading"
       :loadable="fieldType === 'autocomplete' && fieldProps.loadable !== false"
-      :model-value="fieldValueInt"
       :input-type="isNumberField ? 'number' : fieldProps.fieldType || 'text'"
       :invalid="invalid || fieldProps.invalid"
       :required="required || fieldProps.required"
@@ -848,31 +1161,44 @@ export default {
       :assistive-text="assistiveTextInt"
       @keydown.enter="onEnter"
       @blur="emitCompletedInputValues"
-      @update:model-value="setInputValue($event)"
       @fetch-dropdown-entries="$emit('fetch-autocomplete', {
         value: $event,
         name: field.name,
         fieldKey: fieldKey,
         source: formFieldXAttrs.source,
       })">
-      <template
-        #label-addition>
-        <!-- @slot Slot to allow for additional elements on the right side of the label row <div> (e.g. language tabs))
-          @binding {string} field-name -->
-        <slot
-          :field-name="field.name"
-          name="label-addition" />
-        <BaseDropDown
-          v-if="fieldType === 'multiline' && multilineHasDropdownOptions"
-          :id="fieldKey"
-          :model-value="fieldValueInt && fieldValueInt.type && fieldValueInt.type.source
-            ? fieldValueInt.type : textTypeDefault"
-          :options="textTypeOptions"
-          :label="getI18nTerm('form.texttype')"
-          :language="language"
-          value-prop="source"
-          class="base-form-field-creator__multiline-dropdown"
-          @update:model-value="setMultilineDropDown" />
+      <template #label-addition>
+        <div class="base-form-field-creator__label-additions">
+          <!-- @slot to add drop down needed for text input field (base specific) or any other element deemed necessary -->
+          <slot name="label-addition" />
+          <!-- MULTILINE TYPE -->
+          <BaseDropDown
+            v-if="fieldType === 'multiline' && multilineHasDropdownOptions"
+            :id="fieldKey"
+            :model-value="fieldValueInt && fieldValueInt.type && fieldValueInt.type.source
+              ? fieldValueInt.type : textTypeDefault"
+            :options="textTypeOptions"
+            :label="getI18nTerm('form.texttype')"
+            :language="language"
+            value-prop="source"
+            class="base-form-field-creator__multiline-dropdown"
+            @update:model-value="setMultilineDropDown" />
+          <!-- LOCALIZATION -->
+          <BaseSwitchButton
+            v-if="isValidLocalizedTextField"
+            v-model="activeLanguageTabValue"
+            :options="baseLangSwitchOptions"
+            :label="switchButtonLabel"
+            class="base-form-field-creator__lang-tabs">
+            <template
+              #right-of-content="tab">
+              <BaseIcon
+                v-if="fieldsHaveContent[tab.value]"
+                class="base-form-field-creator__lang-text-icon"
+                name="text" />
+            </template>
+          </BaseSwitchButton>
+        </div>
       </template>
       <template #pre-input-field>
         <!-- @slot slot to add elements within the form field but in a row before the actual input field. for an example see [BaseInput](BaseInput)
@@ -1202,11 +1528,28 @@ export default {
       </template>
       <template
         #label-addition>
-        <!-- @slot Slot to allow for additional elements on the right side of the label row <div> (e.g. language tabs))
-          @binding {string} field-name - the name of the current field for identification purposes -->
-        <slot
-          :field-name="field.name"
-          name="label-addition" />
+        <div>
+          <!-- @slot Slot to allow for additional elements on the right side of the label row <div> (e.g. language tabs))
+            @binding {string} field-name - the name of the current field for identification purposes -->
+          <slot
+            :field-name="field.name"
+            name="label-addition" />
+          <BaseButton
+            v-if="isValidLocalizedChipsField"
+            :text="chipsTranslationTexts.buttonText"
+            :description="chipsTranslateButtonDescription"
+            :disabled="!fieldValueInt.length"
+            :style="{
+              // disable the .base-button set height so it fits the label row
+              minHeight: 'unset',
+            }"
+            :has-background-color="false"
+            icon="translation"
+            icon-size="large"
+            icon-position="right"
+            class="base-form-field-creator__chips-translate-button"
+            @clicked="openTranslatePopUp" />
+        </div>
       </template>
       <template #pre-input-field>
         <!-- @slot slot to add elements within the form field but in a row before the actual input field. for an example see [BaseInput](BaseInput)
@@ -1414,12 +1757,29 @@ export default {
         :url="formFieldXAttrs.subtext.url || ''"
         :value="formFieldXAttrs.subtext.value" />
     </BaseToggle>
+    <!-- CHIPS TRANSLATE POP UP -->
+    <BaseChipsTranslatePopUp
+      v-if="isValidLocalizedChipsField && showTranslatePopUp"
+      v-model="chipsTranslateModelValue"
+      :texts="{
+        headerText: chipsTranslationTexts.popUpHeaderText.replace('{fieldLabel}', labelInt),
+        description: chipsTranslationTexts.popUpDescription,
+        cancelText: chipsTranslationTexts.popUpButtonCancelText,
+        submitText: chipsTranslationTexts.popUpButtonSubmitText,
+        fieldEmptyMessage: chipsTranslationTexts.popUpFieldEmptyMessage,
+      }"
+      :available-locales="availableLocales"
+      :locale-labels="localeLabels"
+      :identifier-property-name="identifierPropertyName"
+      :label-property-name="labelPropertyName"
+      @close="closePopUp"
+      @submit="submitTranslations" />
   </div>
 </template>
 
 <style lang="scss" scoped>
-  @use "sass:map";
-  @use "@/styles/variables" as *;
+@use "sass:map";
+@use "@/styles/variables" as *;
 
   .base-form-field-creator__field-array {
     display: flex;
@@ -1468,6 +1828,32 @@ export default {
 
   .base-form-field-creator__multiline-dropdown {
     text-transform: capitalize;
+    max-height: calc(#{$row-height-small} - #{$spacing-small-half});
+  }
+
+  .base-form-field-creator__label-additions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    margin-bottom: -$spacing-small-half;
+    flex: 1 1 auto;
+
+    @media screen and (max-width: $mobile) {
+      margin-bottom: calc(-#{$spacing-small} - #{$spacing-small-half});
+    }
+
+    .base-form-field-creator__lang-tabs {
+      align-self: center;
+      flex-shrink: 0;
+
+      .base-form-field-creator__lang-text-icon {
+        height: $icon-text;
+        width: $icon-text;
+        color: $font-color-second;
+        fill: $font-color-second;
+      }
+    }
   }
 
   .base-form-field-creator__chips-dropdown-second {
@@ -1487,6 +1873,13 @@ export default {
 
   .base-form-field-creator__date-fieldset {
     display: contents;
+  }
+
+  .base-form-field-creator__chips-translate-button {
+    @media screen and (max-width: $mobile) {
+      // align button text with row label on mobile
+      margin-bottom: calc(-#{$spacing-small-half} / 2);
+    }
   }
 
   .base-form-field-creator__toggle {
