@@ -267,6 +267,12 @@ export default {
      *  could be added to be replaced by the actual chip label (value in [`labelPropertyName`])
      * **optionRemoved**: text read when option was removed from the selected list. string {label}
      *  could be added to be replaced by the actual chip label (value in [`labelPropertyName`])
+     *
+     * Options for type 'group'
+     * **fieldGroupLabel**: add a short description for a field group label that is read before
+     *  the actual label (especially relevant if form group is 'expandable'
+     * **formGroupFilled**: if form is expandable, an icon if data in form are present will be shown
+     *  next to group label, add information text for screen reader here
      */
     assistiveText: {
       type: Object,
@@ -279,6 +285,8 @@ export default {
         optionRemoved: 'option {label} removed.',
         inputLangSwitchLabel: 'Switch {fieldlabel} input language',
         translationsButtonDescription: 'show and edit translations for {fieldLabel} values',
+        fieldGroupLabel: 'form field group',
+        formGroupFilled: 'data present',
       }),
     },
     /**
