@@ -155,6 +155,9 @@ export default {
         id: null,
         value: 100,
       },
+      /**
+       * The index of the carousel slide currently being displayed
+       */
       activeSlideIndex: Number(this.initialSlide) || 0,
       /**
        * flag if component is mounted
