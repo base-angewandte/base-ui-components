@@ -132,7 +132,11 @@ watch(() => currentValue.value, (newValue) => {
     class="base-range-slider"
     @pointerdown.stop
     @mousedown.stop
-    @touchstart.stop>
+    @touchstart.stop
+    @wheel.ctrl.prevent.stop
+    @gesturestart.prevent.stop
+    @gesturechange.prevent.stop
+    @gestureend.prevent.stop>
     <!-- eslint-disable-next-line vuejs-accessibility/label-has-for -->
     <label
       :for="`base-range-slider-${internalId}`"
