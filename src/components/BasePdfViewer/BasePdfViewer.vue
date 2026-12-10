@@ -62,8 +62,22 @@ const props = defineProps({
    */
   showZoomSlider: {
     type: Boolean,
-    default: true
-  }
+    default: true,
+  },
+
+  /**
+   * Determines if the zoom slider is aligned with the border box or content box of the viewport,
+   * i.e. whether it is offset by the padding that embedPDF uses, or in in less technical terms
+   * whether the slider is aligned with the top of the first page (internal) or other elements next 
+   * to the PdfViewer (external). With the default transparent background that is a trade-off; another
+   * way ot resolve it, is by setting a background-color (or border) on the BasePdfViewer and
+   * using "internal", thus getting visual alignment both internally and externally.
+   */
+  alignZoomSlider: {
+    type: String,
+    validator: (value) => ['external', 'internal'].includes(value),
+    default: 'internal',
+  },
 });
 
 // Defines the minimum zoom level. Zoom happens in log-space, hence the `**`
@@ -197,7 +211,11 @@ function handleViewportDragStart(event) {
             :document-id="activeDocumentId"
             :min="minZoom"
             :max="maxZoom"
-            class="top-left-matching-viewport box-shadow-with-hover" />
+            :class="[
+              'top-left-overlay',
+              alignZoomSlider === 'internal' ? 'tlo--offset-by-embedpdf-padding' : '',
+              'box-shadow-with-hover',
+            ]" />
           <Viewport
             :document-id="activeDocumentId"
             class="fill-parent"
@@ -252,14 +270,16 @@ function handleViewportDragStart(event) {
   z-index: 0;
 }
 
-.top-left-matching-viewport {
+.top-left-overlay {
   position: absolute;
+  z-index: 10;
+}
 
+.tlo--offset-by-embedpdf-padding {
   // align with the automatically added 10px padding
   // on the viewport
   top: 10px;
   left: 10px;
-  z-index: 10;
 }
 
 .box-shadow-with-hover {
