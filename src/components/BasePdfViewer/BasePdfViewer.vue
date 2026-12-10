@@ -54,6 +54,15 @@ const props = defineProps({
   errorMessageText: {
     type: String,
     default: "The PDF couldn't be opened in the PDF-viewer"
+  },
+
+  /**
+   * Determines whether there is a visible UI element that allows controlling the zoom.
+   * Even if it's hidden, the pinch and ctrl+wheel zoom still works.
+   */
+  showZoomSlider: {
+    type: Boolean,
+    default: true
   }
 });
 
@@ -184,6 +193,7 @@ function handleViewportDragStart(event) {
           v-else
           class="fill-parent new-layout-context">
           <BasePdfZoom
+            v-if="showZoomSlider"
             :document-id="activeDocumentId"
             :min="minZoom"
             :max="maxZoom"
