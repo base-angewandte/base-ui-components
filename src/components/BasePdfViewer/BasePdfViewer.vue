@@ -58,10 +58,10 @@ const props = defineProps({
 });
 
 // Defines the minimum zoom level. Zoom happens in log-space, hence the `**`
-const minZoom = 2 ** -6;
+const minZoom = 2 ** -3;
 
 // Defines the maximum zoom level. Zoom happens in log-space, hence the `**`
-const maxZoom = 2 ** 6;
+const maxZoom = 2 ** 3;
 
 // 1. Initialize the engine with the Vue composable
 const { engine, isLoading, error } = usePdfiumEngine();
@@ -72,7 +72,12 @@ const plugins = [
     initialDocuments: [{ url: props.src }],
   }),
   createPluginRegistration(ViewportPluginPackage),
-  createPluginRegistration(ScrollPluginPackage),
+  createPluginRegistration(ScrollPluginPackage, {
+    // limits virtual items (~non-visible pages or page spreads) 
+    // to two on either side (down from the default of 4). This 
+    // reduces memory impact at the cost of scrolling smoothness
+    defaultBufferSize: 2,
+  }),
   createPluginRegistration(ZoomPluginPackage, {
     // automatic: the actual document width or the viewport width if it's smaller
     defaultZoomLevel: ZoomMode.Automatic,
@@ -151,8 +156,8 @@ const filename = computed(() => props.src?.split("/").pop());
           class="fill-parent new-layout-context">
           <BasePdfZoom
             :document-id="activeDocumentId"
-            :min-zoom="minZoom"
-            :max-zoom="maxZoom"
+            :min="minZoom"
+            :max="maxZoom"
             class="top-left-matching-viewport box-shadow-with-hover" />
           <Viewport
             :document-id="activeDocumentId"

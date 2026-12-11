@@ -122,6 +122,16 @@ export default {
       default: false,
     },
     /**
+     * whether this carousel item is the active slide
+     * the information is used to make avoid rendering on inactive slides
+     * 
+     * At the time of writing this is primarily relevant for the PDF viewer
+     */
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
+    /**
      * info text to display current slide e.g. '1 / 6'
      */
     currentSlideInfo: {
@@ -413,6 +423,7 @@ export default {
         </transition>
       </div>
       <BasePdfViewer
+        v-if="isActive"
         ref="pdfViewer"
         :src="mediaUrl"
         :initial-width="pdfInitialWidth"

@@ -1,4 +1,5 @@
 <script setup>
+import { onBeforeUnmount, ref, watch } from "vue";
 import BaseRangeSlider from "@/components/BaseRangeSlider/BaseRangeSlider.vue";
 
 import { useZoom } from "@embedpdf/plugin-zoom/vue";
@@ -24,7 +25,7 @@ const props = defineProps({
    */
   min: {
     type: Number,
-    default: 2 ** -6,
+    default: 2 ** -3,
   },
 
   /**
@@ -32,7 +33,7 @@ const props = defineProps({
    */
   max: {
     type: Number,
-    default: 2 ** 6,
+    default: 2 ** 3,
   },
 
   /**
@@ -48,6 +49,40 @@ const props = defineProps({
 const { provides: zoomProvides, state: zoomState } = useZoom(
   () => props.documentId
 );
+
+const sliderValue = ref(0);
+/* Used to prevent the zoomState watcher from resetting the handle if a 
+ * debounced zoom request finishes while the pointer is still down.
+*/
+const isSliderInteracting = ref(false);
+let zoomTimeout;
+
+watch(
+  [() => zoomState.value.currentZoomLevel, isSliderInteracting],
+  ([currentZoomLevel, isInteracting]) => {
+    if (!isInteracting && zoomTimeout === undefined) {
+      sliderValue.value = Math.log2(currentZoomLevel);
+    }
+  },
+  { immediate: true }
+);
+
+/**
+ * Call to provides.setZoom, debounced to avoid the performance cost of overlapping renders
+ * @param zoom
+ */
+function setZoom(zoom) {
+    sliderValue.value = zoom;
+    if(zoomTimeout !== undefined) {
+        clearTimeout(zoomTimeout);
+    }
+    zoomTimeout = setTimeout(() => {
+        zoomTimeout = undefined
+        zoomProvides.value.requestZoom(2 ** zoom)
+    }, 200)
+}
+
+onBeforeUnmount(() => clearTimeout(zoomTimeout));
 </script>
 
 <template>
@@ -56,6 +91,9 @@ const { provides: zoomProvides, state: zoomState } = useZoom(
     :min="Math.round(Math.log2(min))"
     :max="Math.round(Math.log2(max))"
     :step="logStep"
-    :model-value="Math.log2(zoomState.currentZoomLevel)"
-    @update:model-value="(value) => zoomProvides.requestZoom(2 ** value)" />
+    :model-value="sliderValue"
+    @pointerdown.capture="isSliderInteracting = true"
+    @pointerup.capture="isSliderInteracting = false"
+    @pointercancel.capture="isSliderInteracting = false"
+    @update:model-value="setZoom" />
 </template>

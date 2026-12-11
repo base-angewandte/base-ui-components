@@ -1,3 +1,18 @@
+## SSR / Nuxt
+
+Please note that this component should be rendered client side (important for SSR projects). So for example if you have a Nuxt project you will have to wrap the component in a `<ClientOnly>` tag.
+
+Example:
+
+```html
+<ClientOnly>
+  <BasePdfViewer src="/document.pdf" />
+  <template #fallback>
+    <div>Loading PDF viewer…</div>
+  </template>
+</ClientOnly>
+```
+
 ## Demo
 
 Parse and render PDFs pages.<br>
