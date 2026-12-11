@@ -89,6 +89,35 @@ const plugins = [
 
 // The name of the file, without the folder path
 const filename = computed(() => props.src?.split("/").pop());
+
+/**
+ * Suppresses propagation for drag events if the PDF viewer can handle them.
+ * In particular this pertains to horizontal scroll, to prevent clashing with
+ * horizontal drag handlers of parents, like when using the viewer inside of `BaseMediaCarousel`
+ * @param event 
+ */
+function handleViewportDragStart(event) {
+  if (!["pointerdown", "mousedown", "touchstart"].includes(event.type)) return;
+  const viewport = event.currentTarget;
+  const canScrollHorizontally = viewport.scrollWidth > viewport.clientWidth;
+  const isTouchEvent = (
+    event.type === "touchstart" ||
+    (event.type === "pointerdown" && event.pointerType === "touch")
+  );
+  const isMouseEvent = event.type === "mousedown" ||
+    (event.type === "pointerdown" && event.pointerType === "mouse");
+  const scrollbarHeight = (viewport.offsetHeight - viewport.clientHeight) || 16;
+  const startsOnHorizontalScrollbar = isMouseEvent
+    && event.target === viewport
+    && event.offsetY >= viewport.clientHeight - scrollbarHeight;
+
+  if (
+    canScrollHorizontally &&
+    (isTouchEvent || startsOnHorizontalScrollbar)
+  ) {
+    event.stopPropagation();
+  }
+}
 </script>
 
 <template>
@@ -161,7 +190,10 @@ const filename = computed(() => props.src?.split("/").pop());
             class="top-left-matching-viewport box-shadow-with-hover" />
           <Viewport
             :document-id="activeDocumentId"
-            class="fill-parent">
+            class="fill-parent"
+            @pointerdown="handleViewportDragStart"
+            @mousedown="handleViewportDragStart"
+            @touchstart="handleViewportDragStart">
             <!--^ Viewport is the element that contains the pages. embedPDF adds 
             inline sizes here, so the fill class is redundant, but left here for 
             the sake of clarity and ensurance -->
