@@ -31,9 +31,6 @@ const props = defineProps({
   min: {
     type: Number,
     default: 0,
-    validator(val) {
-      return val >= 0;
-    },
   },
   /**
    * specify the max range value
@@ -102,7 +99,7 @@ function countDecimals(number) {
  */
 function stepper(stepSize) {
   let newValue = +currentValue.value + stepSize;
-  if (newValue < props.min) newValue = 0;
+  if (newValue < props.min) newValue = props.min;
   if (newValue > props.max) newValue = props.max;
   currentValue.value = newValue.toFixed(countDecimals(props.step));
 }
@@ -122,13 +119,24 @@ watch(() => props.modelValue, (newValue) => {
  * @param {number} newValue
  */
 watch(() => currentValue.value, (newValue) => {
+  // prevent feedback loop with the other watch
+  // only emit if the change came from within (i.e usage of the slider)
+  if (Number(newValue) === props.modelValue) return; 
+
   emits('update:model-value', Number(newValue));
 }, {});
 </script>
 
 <template>
   <div
-    class="base-range-slider">
+    class="base-range-slider"
+    @pointerdown.stop
+    @mousedown.stop
+    @touchstart.stop
+    @wheel.ctrl.prevent.stop
+    @gesturestart.prevent.stop
+    @gesturechange.prevent.stop
+    @gestureend.prevent.stop>
     <!-- eslint-disable-next-line vuejs-accessibility/label-has-for -->
     <label
       :for="`base-range-slider-${internalId}`"
@@ -186,13 +194,24 @@ watch(() => currentValue.value, (newValue) => {
   }
 
   input[type="range"] {
-    display: none;
+    display: block;
 
-    @media screen and (min-width: $mobile) {
-      display: block;
+    // hide if the screen isn't wide enough
+    @media screen and (max-width: $mobile) {
+        display: none;
+    }
+
+    // if a container-type is set on an ancestor, hide the slider based on that instead
+    @container (width < #{$mobile}) {
+        display: none;
+    }
+
+    // also hide it if it would be >1/8th of the container height
+    @container(height < #{8 * $row-height-large}) {
+        display: none;
     }
   }
-
+  
   input[type="range"] {
     background-color: #fff;
     width: 100%;

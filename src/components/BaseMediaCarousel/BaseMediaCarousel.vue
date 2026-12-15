@@ -156,6 +156,10 @@ export default {
         value: 100,
       },
       /**
+       * The index of the carousel slide currently being displayed
+       */
+      activeSlideIndex: Number(this.initialSlide) || 0,
+      /**
        * flag if component is mounted
        */
       isMounted: false,
@@ -200,6 +204,8 @@ export default {
      * control media after swipe
      */
     async initSwiper() {
+      this.activeSlideIndex = Number(this.initialSlide) || 0;
+
       // import swiper and plugins
       // to avoid import/require issues in an SSR setup
       // we import swiper when the component is already mounted
@@ -236,34 +242,16 @@ export default {
       });
 
       /**
-       * On slide change, reset the PDF zoom factor to 100% and control rendering
-       * (pause on inactive slides, resume on the active slide).
-       *
-       * A `setTimeout` is used to defer execution:
-       * without it, the pdfViewer's zoom watcher may run
-       * after `stopRendering`, unintentionally resuming rendering.
+       * On slide change, reset the PDF zoom factor to 100% 
        */
       this.swiper.on('transitionStart', () => {
-        // reset zoom before slide changes
         if (this.currentZoom.value !== 100) this.currentZoom.value = 100;
-
-        // pause/resume PDF rendering
-        setTimeout(() => {
-          const slides = this.$refs.baseMedia;
-          slides.forEach((slide, i) => {
-            const pdfViewer = slide.$refs.pdfViewer;
-            if (pdfViewer) {
-              if (i === this.swiper.activeIndex) {
-                pdfViewer.resumeRendering();
-              } else {
-                pdfViewer.stopRendering();
-              }
-            }
-          });
-        }, 0);
       });
 
       this.swiper.on('slideChange', () => {
+        // reads the slide index. note that swiper mutates that internally 
+        // and it's not reactive, so we have to hold it in our own property.
+        this.activeSlideIndex = this.swiper.realIndex;
         this.mediaPause();
       });
 
@@ -473,6 +461,7 @@ export default {
                 :zoom-active-width="pdfZoomWidth"
                 :zoom-initial-width="pdfInitialWidth"
                 :zoom-max="zoomMax"
+                :is-active="index === activeSlideIndex"
                 tabindex="0"
                 @update:swiper-zoom="zoomSlide"
                 @download="download" />

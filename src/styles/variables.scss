@@ -108,6 +108,7 @@ $icon-large: 24px;
 $icon-medium: 16px;
 $icon-small: 12px;
 $icon-min: 8px;
+$icon-text: 10px;
 
 /* animations */
 $drop-down-arrow-animation: transform 0.5s ease, color 0.2s ease, fill 0.2s ease;
@@ -122,7 +123,11 @@ $zindex: (
   // just in here for reference
   // (this is the value set in the external base-header component)
   header: 1040,
-  slidein: 1,
+
+  // for use with UI elements that float (read: `position: absolute`) above other, inline elements elements 
+  floating: 5,
+
+  slidein: 10,
   boxcontent: 100,
   fadeout: 100,
   uploadbar: 100,

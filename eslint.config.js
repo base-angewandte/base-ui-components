@@ -1,8 +1,6 @@
 import js from "@eslint/js";
 import pluginVue from 'eslint-plugin-vue';
 import pluginVueA11y from "eslint-plugin-vuejs-accessibility";
-import babelParser from "@babel/eslint-parser";
-import vueParser from "vue-eslint-parser";
 import process from 'node:process';
 
 export default [
@@ -14,10 +12,6 @@ export default [
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module",
-      parser: vueParser,
-      parserOptions: {
-        parser: babelParser,
-      },
     },
     // add your custom rules here
     rules: {

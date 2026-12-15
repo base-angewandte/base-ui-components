@@ -4,6 +4,7 @@ import { useElementFadeOut } from '@/composables/useElementFadeOut.js';
 import { useElementObserver } from '@/composables/useElementObserver.js';
 import { useEventListener } from '@/composables/useEventListener.js';
 import { useExtractAttrs } from '@/composables/useExtractAttrs.js';
+import { useForwardSlots } from '@/composables/useForwardSlots.js';
 import { useHasSlotContent } from '@/composables/useHasSlotContent.js';
 import { useHorizontalDragScroll } from '@/composables/useHorizontalDragScroll.js';
 import { useI18n } from '@/composables/useI18n.js';
@@ -21,6 +22,7 @@ export {
   useElementObserver,
   useEventListener,
   useExtractAttrs,
+  useForwardSlots,
   useHasSlotContent,
   useHorizontalDragScroll,
   useI18n,

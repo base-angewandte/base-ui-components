@@ -4,10 +4,9 @@ import { defineConfig } from 'vite';
 import { resolve } from 'path';
 import vue from '@vitejs/plugin-vue';
 import vueDevTools from 'vite-plugin-vue-devtools';
-import eslint from 'vite-plugin-eslint';
+import eslint from 'vite-plugin-eslint2';
 import { nodeResolve } from '@rollup/plugin-node-resolve';
 import dynamicImportVars from '@rollup/plugin-dynamic-import-vars';
-import babel from '@rollup/plugin-babel';
 import { execSync } from 'child_process';
 
 // https://vitejs.dev/config/
@@ -24,15 +23,6 @@ export default defineConfig({
     },
     vue(),
     vueDevTools(),
-    // needed because otherwise we get "SyntaxError: Identifier 'h' has already been declared"
-    // in Nuxt
-    babel({
-      // https://github.com/rollup/plugins/tree/master/packages/babel#babelhelpers
-      // user 'runtime' for libraries for improved code deduplication
-      babelHelpers: 'runtime',
-      // avoid missing source files
-      exclude: ['node_modules/**'],
-    }),
     eslint(),
   ],
   resolve: {
@@ -64,8 +54,6 @@ export default defineConfig({
         'swiper',
         'hls.light.js',
         'hls.js/dist/hls.light.js',
-        'pdfjs-dist/build/pdf.mjs',
-        'pdfjs-dist/build/pdf.worker.mjs',
         'leaflet',
         'leaflet.markercluster',
         'leaflet-responsive-popup',
@@ -78,8 +66,6 @@ export default defineConfig({
           'vue-i18n': 'VueI18n',
           'hls.light.js': 'Hls',
           'hls.js/dist/hls.light.js': 'Hls',
-          'pdfjs-dist/build/pdf.mjs': 'Pdfjs',
-          'pdfjs-dist/build/pdf.worker.mjs': 'PdfjsWorker',
           'leaflet': 'Leaflet',
           'leaflet.markercluster': 'LeafletMarkerCluster',
           'leaflet-responsive-popup': 'LeafletResponsivePopup',
@@ -94,9 +80,8 @@ export default defineConfig({
   css: {
     preprocessorOptions: {
       scss: {
-        // currently deprecation warnings from sass concerning legacy js API and from
-        // datepicker - added the two settings below to not pollute console
-        silenceDeprecations: ['legacy-js-api', 'import'],
+        // silence deprecation warnings from vue-datepicker-next to not pollute logs
+        // can be removed when datepicker package was replaced
         quietDeps: true,
       },
     },

@@ -1,3 +1,81 @@
+## 6.0.0 (2026-12-14)
+
+### ⚠ BREAKING CHANGE
+
+* **[BaseMultiLineTextInput](https://base-angewandte.github.io/base-ui-components/components/BaseMultiLineTextInput):**
+  * tab switch functionality was removed from the component
+  * all related props were removed
+  * refer to [BaseForm]() on how to implement a language switch for the component with x-attrs
+* **[BasePdfViewer](https://base-angewandte.github.io/base-ui-components/components/BasePdfViewer):**
+  * switched to an embedPDF-based viewer
+  * removed the `initialWidth`, `zoom`, and `zoomWidth` props, as embedPDF now handles zooming
+* **[BaseNotification](https://base-angewandte.github.io/base-ui-components/components/BaseNotification):**
+  * prop `group` default was changed to empty string
+  * add `group="request-notifications"` if you want to keep the group
+* **[BaseForm](https://base-angewandte.github.io/base-ui-components/components/BaseForm), [BaseFormGroups](https://base-angewandte.github.io/base-ui-components/components/BaseFormGroups):** set a field id via prop `fieldLoadingId` instead
+* min required node version is now v22.23.4
+
+### Added
+
+* **[BaseExpandTransition](https://base-angewandte.github.io/base-ui-components/components/BaseExpandTransition):** add new component to provide a reusable expand transition
+* **[BaseForm](https://base-angewandte.github.io/base-ui-components/components/BaseForm), [BaseFormFieldCreator](https://base-angewandte.github.io/base-ui-components/components/BaseFormFieldCreator), [BaseFormGroups](https://base-angewandte.github.io/base-ui-components/components/BaseFormGroups):**
+  * add translatable feature for type 'text', 'autocomplete' and 'multiline'
+  * allow user to view controlled vocabulary translations and set translation for custom chips input values
+* **[BaseForm](https://base-angewandte.github.io/base-ui-components/components/BaseForm):** adding new feature expandable form groups
+* **[BaseFormFieldCreator](https://base-angewandte.github.io/base-ui-components/components/BaseFormFieldCreator):**
+  * add new slot `below-form-group`
+  * also support multiline text input fields with text and type only
+  * make form group label optional with new prop `useInternalFieldGroupLabel`
+* **[BaseIcon](https://base-angewandte.github.io/base-ui-components/components/BaseIcon):** add new icon 'translation'
+* **[BaseNoWrapper](https://base-angewandte.github.io/base-ui-components/components/BaseNoWrapper):** a component to conditionally render a HTML element between a parent and a child
+* **useForwardSlots:** make BaseForm slot extraction re-useable with the composable `useForwardSlots`
+
+### Fixed
+
+* **[BaseChipsInputField](https://base-angewandte.github.io/base-ui-components/components/BaseChipsInputField):** improve styling for label-additions
+* **[BaseExpandList](https://base-angewandte.github.io/base-ui-components/components/BaseExpandList):** sublevel rows not closing with multiple `false`
+* **[BaseForm](https://base-angewandte.github.io/base-ui-components/components/BaseForm):** main font color of form groups set to `$font-color-second`
+* **[BaseFormFieldCreator](https://base-angewandte.github.io/base-ui-components/components/BaseFormFieldCreator):** slightly improve form group label accessibility
+* **[BaseFormGroups](https://base-angewandte.github.io/base-ui-components/components/BaseFormGroups), [BaseForm](https://base-angewandte.github.io/base-ui-components/components/BaseForm):** add missing `assistiveText` keys added with the expand feature
+* **[BaseInput](https://base-angewandte.github.io/base-ui-components/components/BaseInput):**
+  * actually link the input error message to the input field via `aria-errormessage`
+  *  clear button still focusable in disabled mode
+* **[BaseRangeSlider](https://base-angewandte.github.io/base-ui-components/components/BaseRangeSlider):**
+  * preempts potential feedback loop
+  * stopping pinch/wheel events from bubbling up
+  * stops propagation of click and drag events at the component boundary
+* **changelog:**
+  * clean up before aborting the script
+  * fix components link path
+* **styleguide:**
+  * add a docgen build step to `npm run styleguide` to have components updated and available immediately
+  * adjust default font color to base front end apps
+  * remove table background from date picker
+* **utils:** make sure `createId` always returned value is always valid `id` attribute value
+
+### Changed
+
+* **[BaseChipsInputField](https://base-angewandte.github.io/base-ui-components/components/BaseChipsInputField):** use BaseButton for sorting instead of native element
+* **[BaseInput](https://base-angewandte.github.io/base-ui-components/components/BaseInput):** minor CSS adaptions to improve `label-addition` slot elements display
+* **[BaseNotification](https://base-angewandte.github.io/base-ui-components/components/BaseNotification):** leave prop `group` default empty
+* **[BasePdfViewer](https://base-angewandte.github.io/base-ui-components/components/BasePdfViewer):** switches to an embedPDF-based viewer
+
+### Removed
+
+* **[BaseForm](https://base-angewandte.github.io/base-ui-components/components/BaseForm), [BaseFormGroups](https://base-angewandte.github.io/base-ui-components/components/BaseFormGroups):** remove deprecated prop `fieldIsLoading`
+* **[BaseMultiLineTextInput](https://base-angewandte.github.io/base-ui-components/components/BaseMultiLineTextInput):** remove tab switch functionality
+* remove all build config related to Babel and obsolete eslint config
+
+### Docs
+
+* **[BaseForm](https://base-angewandte.github.io/base-ui-components/components/BaseForm):**
+  * add expamples for using `fieldProps` for repeatable groups
+  * add an example for a translatable multiline input field
+  * fix dropDownLists setting, potentially throwing error
+  * location fields in schema definition not matching drop down options
+* **[BaseMediaCarousel](https://base-angewandte.github.io/base-ui-components/components/BaseMediaCarousel):** adds a single-page PDF to test behaviour specific to that
+
+
 ## 5.3.0 (2026-11-04)
 
 ### Added

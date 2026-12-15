@@ -3,7 +3,7 @@ import { globbySync } from "globby";
 import * as path from "path";
 import { fileURLToPath } from 'url'
 import vueLiveMd from './vue-live-md-it.mjs';
-import eslint from 'vite-plugin-eslint';
+import eslint from 'vite-plugin-eslint2';
 import autoprefixer from 'autoprefixer';
 import postcssImport from 'postcss-import';
 import postcssDiscardComments from 'postcss-discard-comments';
@@ -72,10 +72,8 @@ export default defineConfig({
           additionalData: `
             @use "@/styles/variables" as *;
         `,
-          api: 'modern-compiler', // or "modern"
-          // currently deprecation warnings from sass concerning legacy js API and from
-          // datepicker - added the two settings below to not pollute console
-          silenceDeprecations: ['legacy-js-api', 'import'],
+          // silence deprecation warnings from vue-datepicker-next to not pollute logs
+          // can be removed when datepicker package was replaced
           quietDeps: true,
         },
       },

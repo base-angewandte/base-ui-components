@@ -15,7 +15,7 @@ For description of the `x-attrs` the field creation relies on, please see [BaseF
 
 ## Demo
 
-Example for a MultilineTextInput:
+Example for a MultilineTextInput with type:
 
 ```vue live
 <template>
@@ -28,8 +28,107 @@ Example for a MultilineTextInput:
       placeholder="Enter Text"
       :secondary-dropdown="typeList"
       language="de"
-      :available-locales="['de', 'en']"
-      @field-value-changed="setValue" />
+      :available-locales="['de', 'en']" />
+    <div>{{ value }}</div>
+  </div>
+
+</template>
+
+<script>
+export default {
+  data() {
+    return {
+        fieldJson: {
+            title: 'Text',
+            type: 'object',
+            properties: {
+              type: {
+                type: 'object',
+                properties: {
+                  label: {
+                    type: 'object',
+                    properties: {
+                      en: {
+                        type: 'string',
+                      },
+                      de: {
+                        type: 'string',
+                      },
+                      fr: {
+                        type: 'string',
+                      },
+                    },
+                    additionalProperties: false,
+                  },
+                  source: {
+                    type: 'string',
+                    'x-attrs': {
+                      hidden: true,
+                    },
+                  },
+                },
+                additionalProperties: false,
+                title: 'Typ',
+              },
+              data: {
+                type: 'object',
+                properties: {
+                  text: {
+                    type: 'string',
+                    title: 'Text',
+                  },
+                },
+              },
+            },
+            'x-nullable': true,
+            'x-attrs': {
+              field_type: 'multiline',
+              source_type: '/autosuggest/v1/texttypes/',
+              prefetch: [
+                'source_type',
+              ],
+              order: 4,
+              placeholder: 'Text eintragen',
+              translatable: false,
+              },
+        },
+        typeList: [
+            {
+                label: 'Biography',
+                source: 'http://base.uni-ak.ac.at/portfolio/biography',
+            },
+            {
+                label: 'Announcement',
+                source: 'http://base.uni-ak.ac.at/portfolio/announcement',
+            },
+        ],
+        value: {},
+    }
+    },
+    methods: {
+        setValue(event) {
+            this.value = { ...event };
+        },
+    },
+}
+</script>
+
+```
+
+Example for a MultilineTextInput with type and language switch:
+
+```vue live
+<template>
+  <div>
+    <BaseFormFieldCreator
+      v-model="value"
+      field-key="aSingleMultilineTextField"
+      :field="fieldJson"
+      label="FormFieldCreator Multiline Text Field"
+      placeholder="Enter Text"
+      :secondary-dropdown="typeList"
+      language="de"
+      :available-locales="['de', 'en']" />
     <div>{{ value }}</div>
   </div>
 
@@ -132,6 +231,7 @@ export default {
               ],
               order: 4,
               placeholder: 'Text eintragen',
+              translatable: true,
             },
         },
         typeList: [
@@ -290,6 +390,197 @@ export default {
                 "source_name":"GND"
                 },
             ],
+         }
+    },
+    methods: {
+        fetch() {
+           this.showInfo = true;
+           if (this.timeout) {
+                clearTimeout(this.timeout);
+                this.timeout = null;
+            }
+            this.timeout = setTimeout(() => {
+                this.showInfo = false;
+            }, 3000)
+        },
+    },
+
+};
+</script>
+
+
+```
+Chips Input Example to demonstrate translate feature
+```vue live
+
+<template>
+  <div>
+    <BaseFormFieldCreator
+      field-key="chipsInputKeywords"
+      :field="field"
+      :model-value="value"
+      label="Keywords"
+      :drop-down-list="list"
+      :autocomplete-loading="showInfo"
+      language="de"
+      :available-locales="['de', 'en']"
+      sort-text="Sort"
+      @update:model-value="value = [...$event]"
+      @fetch-autocomplete="fetch" />
+    <div>{{ value }}</div>
+  </div>
+
+</template>
+
+<script>
+export default {
+    data() {
+        return {
+            field: {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "object",
+                            "properties": {
+                              "en": {
+                                "type": "string"
+                              },
+                              "de": {
+                                "type": "string"
+                              },
+                              "fr": {
+                                "type": "string"
+                              }
+                            },
+                            "additionalProperties": false
+                          },
+                          "source": {
+                            "type": "string",
+                            "x-attrs": {
+                              "hidden": true
+                            }
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    },
+                    "label": {
+                      type: "object",
+                      properties: {
+                        de: {
+                          "type": "string"
+                        },
+                        en: {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "source": {
+                      "type": "string",
+                      "x-attrs": {
+                        "hidden": true
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "title": "Keywords",
+                "x-attrs": {
+                  "field_type": "chips",
+                  "placeholder": "Enter Keywords",
+                  "sortable": true,
+                  "source": "/autosuggest/v1/keywords/",
+                  "allow_unknown_entries": true,
+                  "dynamic_autosuggest": true,
+                  "order": 1,
+                  translatable: true,
+                  set_label_language: true,
+                },
+             },
+             value: [],
+             showInfo: false,
+             timeout: null,
+             list: [
+               {
+                 "source": "http://base.uni-ak.ac.at/recherche/keywords/c_39281688",
+                 "label": {
+                   "en": "3D print",
+                   "de": "3D-Druck"
+                 },
+                 "source_name": "base"
+               },
+               {
+                 "source": "http://base.uni-ak.ac.at/recherche/keywords/c_e41b910b",
+                 "label": {
+                   "de": "3D-Technologie",
+                   "en": "3D technology"
+                 },
+                 "source_name": "base"
+               },
+               {
+                 "source": "http://base.uni-ak.ac.at/recherche/keywords/c_699b3d9e",
+                 "label": {
+                   "de": "Airbrush",
+                   "en": "airbrushing"
+                 },
+                 "source_name": "base"
+               },
+               {
+                 "source": "http://base.uni-ak.ac.at/recherche/keywords/c_195eb13b",
+                 "label": {
+                   "de": "Aktion",
+                   "en": "action"
+                 },
+                 "source_name": "base"
+               },
+               {
+                 "source": "http://base.uni-ak.ac.at/recherche/keywords/c_5a073903",
+                 "label": {
+                   "de": "Aktionskunst",
+                   "en": "actionist art"
+                 },
+                 "source_name": "base"
+               },
+               {
+                 "source": "http://base.uni-ak.ac.at/recherche/keywords/c_d6bdfddd",
+                 "label": {
+                   "en": "animated cartoon",
+                   "de": "Animationsfilm"
+                 },
+                 "source_name": "base"
+               },
+               {
+                 "source": "http://base.uni-ak.ac.at/recherche/keywords/c_f38c33a1",
+                 "label": {
+                   "de": "Aquarell",
+                   "en": "aquarelle"
+                 },
+                 "source_name": "base"
+               },
+               {
+                 "source": "http://base.uni-ak.ac.at/recherche/keywords/c_d4e12f04",
+                 "label": {
+                   "en": "architecture",
+                   "de": "Architektur"
+                 },
+                 "source_name": "base"
+               },
+               {
+                 "source": "http://base.uni-ak.ac.at/recherche/keywords/c_3cc7a082",
+                 "label": {
+                   "en": "assemblage",
+                   "de": "Assemblage"
+                 },
+                 "source_name": "base"
+               },
+             ],
          }
     },
     methods: {

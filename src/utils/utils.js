@@ -7,7 +7,12 @@ export const capitalizeString = (string) => {
       .toUpperCase() + partialString.slice(1)).join(' ');
 };
 
-export const createId = () => Math.random().toString(36).slice(2, 9);
+/**
+ * create a (more or less) random id string
+ * @returns {string}
+ */
+// add letter at the start to make sure this id could be set as a valid id attribute value
+export const createId = () => `r-${Math.random().toString(36).slice(2, 9)}`;
 
 /**
  * function to extract the value from a nested object property
@@ -79,8 +84,8 @@ export const sort = (
   }
   // if sortByName was specified, get the respective compare values
   if (sortByName) {
-    let secondaryCompareValueA = '';
-    let secondaryCompareValueB = '';
+    let secondaryCompareValueA;
+    let secondaryCompareValueB;
     [compareValueA, secondaryCompareValueA] = getNameSortValue(compareValueA);
     [compareValueB, secondaryCompareValueB] = getNameSortValue(compareValueB);
 

@@ -85,8 +85,25 @@ gulp -f gulpfile.js changelog
 
 # after changelog creation we want to review and adapt changelog - wait for user confirmation
 # until this is done
-read -p "Review changelog and press 'Y' to continue when ready (Y/N): " confirm && [[ $confirm == [yY] || $confirm == [yY][eE][sS] ]] || exit 1
+read -p "Review changelog and press 'Y' to continue when ready (Y/N): " confirm
 
+# check if answer was no and clean up before exit!
+if [[ $confirm != [yY] && $confirm != [yY][eE][sS] ]]
+then
+  echo "Changelog creation aborted! All changes will be reset!"
+  # reset uncommited changes
+  git reset --hard HEAD
+  # return to develop branch
+  git checkout develop
+  # delete changelog branch
+  git branch -d feature/changelog
+  # delete the initially created temporary tag again
+  git tag -d v$PACKAGE_VERSION_OLD
+  # exit the program
+  exit 1
+fi
+
+# otherwise continue with script
 # commit the new version (incl. CHANGELOG)
 git add CHANGELOG.md package.json package-lock.json
 # create a commit with the version as commit message

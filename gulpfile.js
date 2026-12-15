@@ -7,6 +7,7 @@ import * as packageInfo from "./package.json" with { type: "json"};
 
 const argv = yargs(process.argv.slice(2)).parse();
 
+// used for component links
 const styleguidePath = argv.styleguidePath || 'https://base-angewandte.github.io/base-ui-components/';
 
 gulp.task('changelog', async (cb) => {
@@ -70,7 +71,7 @@ gulp.task('changelog', async (cb) => {
           const componentNameArray = commit.scope.replace(' ', '').split(',');
           // map the retrieved array and supplement the component name with the link markdown
           const alteredArray = componentNameArray
-            .map(component => `[${component}](${styleguidePath}${component})`);
+            .map(component => `[${component}](${styleguidePath}components/${component})`);
           // join altered strings array to one string again
           modifiedProps.scope = alteredArray.join(', ');
         }

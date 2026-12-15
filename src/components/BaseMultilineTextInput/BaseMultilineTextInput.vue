@@ -1,5 +1,5 @@
 <script>
-import { defineAsyncComponent, toRef, useTemplateRef, computed } from 'vue';
+import { toRef, useTemplateRef, computed } from 'vue';
 import BaseInput from '@/components/BaseInput/BaseInput.vue';
 import { useId } from '@/composables/useId.js';
 import { useExtractAttrs } from '@/composables/useExtractAttrs.js';
@@ -13,18 +13,14 @@ export default {
   name: 'BaseMultilineTextInput',
   components: {
     BaseInput,
-    BaseIcon: defineAsyncComponent(() => import('@/components/BaseIcon/BaseIcon.vue')),
-    BaseSwitchButton: defineAsyncComponent(() => import('@/components/BaseSwitchButton/BaseSwitchButton.vue')),
   },
   inheritAttrs: false,
   props: {
     /**
      * input displayed in the textarea.
-     *   if `tabs` prop is set, this needs to be an object with properties corresponding to
-     *   tab names.
      */
     modelValue: {
-      type: [Object, String],
+      type: String,
       default: '',
     },
     /**
@@ -47,34 +43,6 @@ export default {
     placeholder: {
       type: String,
       default: '',
-    },
-    /**
-     * set tabs for the input field
-     */
-    tabs: {
-      type: Array,
-      default: () => ['default'],
-    },
-    /**
-     * give the possibility to specify what should be displayed in the tabs
-     */
-    tabLabels: {
-      type: Array,
-      default: () => [],
-    },
-    /**
-     * set the currently active tab (specify the property of the object not the label)
-     */
-    activeTab: {
-      type: String,
-      default: '',
-    },
-    /**
-     * set a legend for the tabs to be read (for accessibility only, hidden)
-     */
-    tabsLegend: {
-      type: String,
-      default: 'Radiogroup',
     },
     /**
      * set id which is used for label + id
@@ -201,20 +169,15 @@ export default {
   },
   data() {
     return {
-      activeTabInt: this.tabs[0],
-      fieldContent: {},
+      /**
+       * internal input string variable
+       * @type {string}
+       */
+      textInput: '',
       isActive: false,
     };
   },
   computed: {
-    /**
-     * map the switch options to the format required by BaseSwitchButton (an object with label
-     * value and (optionally) icon)
-     * @returns {{value: string, label: string}[]}
-     */
-    switchTabs() {
-      return this.tabs.map((tab, index) => ({ value: tab, label: this.tabLabels[index] || tab }));
-    },
     /**
      * calc if fade out should be visible which is if textarea height is overflown (calculated in
      * composable) AND only if the input is not active
@@ -228,19 +191,10 @@ export default {
     // watch for input changes from outside
     modelValue: {
       handler(val) {
-        if ((typeof val === 'object' && JSON.stringify(val) !== JSON.stringify(this.fieldContent))
-          || (typeof val === 'string' && val !== this.fieldContent[this.activeTabInt])) {
+        if (val !== this.textInput) {
           // if input changes set internal fieldContent variable
-          this.setFieldContent(val);
+          this.textInput = val;
         }
-      },
-      immediate: true,
-      deep: true,
-    },
-    // get updates for active tab from outside
-    activeTab: {
-      handler(val) {
-        this.activeTabInt = val || this.tabs[0] || 'default';
       },
       immediate: true,
     },
@@ -256,26 +210,7 @@ export default {
        * @event update:model-value
        * @param {string, Object} - the altered field input
        */
-      this.$emit('update:model-value', this.emitFieldContent());
-    },
-    setFieldContent(val) {
-      if (this.tabs.length < 2) {
-        const propName = this.activeTabInt || 'default';
-        this.fieldContent[propName] = typeof val === 'string' ? val : val[propName];
-      } else {
-        this.tabs.forEach((tab) => {
-          this.fieldContent[tab] = val[tab];
-        });
-      }
-    },
-    emitFieldContent() {
-      if (typeof this.modelValue === 'object') {
-        return this.fieldContent;
-      }
-      return this.fieldContent[this.activeTabInt];
-    },
-    hasText(val) {
-      return !!this.fieldContent[val];
+      this.$emit('update:model-value', this.textInput);
     },
   },
 };
@@ -284,7 +219,7 @@ export default {
 <template>
   <BaseInput
     ref="baseInputEl"
-    v-model="fieldContent[activeTabInt]"
+    v-model="textInput"
     v-model:is-active="isActive"
     v-bind="rootAttrs"
     :input-id="idInt"
@@ -301,24 +236,8 @@ export default {
     :use-fade-out="false"
     class="base-multiline-text-input">
     <template #label-addition>
-      <div class="base-multiline-text-input__additions">
-        <!-- @slot to add drop down needed for text input field (base specific) or any other element deemed necessary -->
-        <slot name="label-addition" />
-        <BaseSwitchButton
-          v-if="tabs && tabs[0] !== 'default'"
-          v-model="activeTabInt"
-          :options="switchTabs"
-          :label="tabsLegend"
-          class="base-multiline-text-input__tabs">
-          <template
-            #right-of-content="tab">
-            <BaseIcon
-              v-if="hasText(tab.value)"
-              class="base-multiline-text-input__text-icon"
-              name="text" />
-          </template>
-        </BaseSwitchButton>
-      </div>
+      <!-- @slot to add drop down needed for text input field (base specific) or any other element deemed necessary -->
+      <slot name="label-addition" />
     </template>
     <template #input>
       <div
@@ -331,7 +250,7 @@ export default {
         <textarea
           :id="idInt"
           ref="textareaEl"
-          v-model="fieldContent[activeTabInt]"
+          v-model="textInput"
           v-bind="forwardAttrs"
           :required="required"
           :aria-required="required"
@@ -377,26 +296,6 @@ export default {
   font-family: inherit;
   font-size: inherit;
 
-  .base-multiline-text-input__additions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    margin-bottom: -$spacing-small-half;
-
-    .base-multiline-text-input__tabs {
-      align-self: center;
-      flex-shrink: 0;
-
-      .base-multiline-text-input__text-icon {
-        height: 10px;
-        width: 10px;
-        color: $font-color-second;
-        fill: $font-color-second;
-      }
-    }
-  }
-
   .base-multiline-text-input__textarea-wrapper {
     width: 100%;
 
@@ -439,20 +338,4 @@ export default {
     }
   }
 }
-
-@media screen and (max-width: $tablet) {
-  .base-multiline-text-input {
-    .base-multiline-text-input__additions {
-      justify-content: flex-end;
-    }
-  }
-}
-
-@media screen and (max-width: $mobile) {
-  .base-multiline-text-input
-  .base-multiline-text-input__additions {
-    margin-bottom: -$spacing-small;
-  }
-}
-
 </style>

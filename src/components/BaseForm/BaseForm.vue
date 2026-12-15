@@ -3,6 +3,7 @@ import { defineAsyncComponent, toRef } from 'vue';
 import BaseFormFieldCreator from '@/components/BaseFormFieldCreator/BaseFormFieldCreator.vue';
 import { useI18n } from '@/composables/useI18n.js';
 import { createId } from '@/utils/utils.js';
+import { useForwardSlots } from '@/composables/useForwardSlots.js';
 
 /**
  * Component creating a form according to a provided [openAPI](https://www.openapis.org/) standard
@@ -19,9 +20,15 @@ const INDIVIDUAL_REPEATABLE_FIELDPROPS = [
   'validationTexts',
 ];
 
+const FILTER_FROM_FORMFIELDCREATOR_SLOT_NAMES = [
+  'input-field-inline-before',
+  'input-field-addition-after',
+];
+
 export default {
   name: 'BaseForm',
   components: {
+    BaseFormGroupWrapper: defineAsyncComponent(() => import('@/components/BaseForm/BaseFormGroupWrapper.vue').then(m => m.default || m)),
     BaseButton: defineAsyncComponent(() => import('@/components/BaseButton/BaseButton.vue').then(m => m.default || m)),
     BaseIcon: defineAsyncComponent(() => import('@/components/BaseIcon/BaseIcon.vue').then(m => m.default || m)),
     BaseFormFieldCreator,
@@ -58,6 +65,19 @@ export default {
       default: () => [],
     },
     /**
+     * if `x-attrs.translatable` is set provide labels for locale displays
+     * (type 'text', 'autocomplete', 'multiline', 'chips', 'chips-below')
+     *
+     * should be an object with all values of `availableLocales` as key and a label string as value
+     */
+    localeLabels : {
+      type: Object,
+      default: () => ({
+        en: 'English',
+        de: 'German',
+      }),
+    },
+    /**
      * an id for field groups to still have unique field ids
      */
     formId: {
@@ -78,16 +98,6 @@ export default {
     fieldsWithTabs: {
       type: Array,
       default: () => [],
-    },
-    /**
-     * enter the field name of a field that is currently fetching autocomplete
-     * results
-     * WARNING: this prop is deprecated and will be removed in the next major version!
-     *  Please use fieldLoadingId instead!
-     */
-    fieldIsLoading: {
-      type: String,
-      default: '',
     },
     /**
      * set a field id of a field that is currently fetching autocomplete
@@ -232,6 +242,10 @@ export default {
      * Options for all input types (except `boolean`):
      * **clearInput**: text read for remove input icon if prop `clearable` is set `true`
      *
+     * Options for types 'text', 'autocomplete', 'multiline':
+     * **inputLangSwitchLabel**: add a language switch buttons legend (needed if `x-attrs.translatable`
+     *  is set `true`). use string '{fieldLabel}' to include the field label in the text.
+     *
      * Options for inputs type `autocomplete`, `chips`, `chips-below`:
      * **loaderActive**: text that is announced when options are being fetched (prop
      *  `isLoading` is set `true`)
@@ -241,6 +255,11 @@ export default {
      *  backspace in empty input field). string {label} could be added to be replaced
      *  by the actual chip label (value in [`labelPropertyName`])
      *
+     * Options for inputs type `chips`:
+     * **translationsButtonDescription**: add a more descriptive text that also includes the field name for the
+     *  translations button (if `x-attrs.translatable` is set `true`). use string '{fieldLabel}' to
+     *  include the field label in the text.
+     *
      * Options for inputs type `chips`, `chips-below`:
      * **resultsRetrieved**: text that is announced when results were retrieved (drop down
      *  list changed)
@@ -248,6 +267,12 @@ export default {
      *  could be added to be replaced by the actual chip label (value in [`labelPropertyName`])
      * **optionRemoved**: text read when option was removed from the selected list. string {label}
      *  could be added to be replaced by the actual chip label (value in [`labelPropertyName`])
+     *
+     * Options for type 'group'
+     * **fieldGroupLabel**: add a short description for a field group label that is read before
+     *  the actual label (especially relevant if form group is 'expandable'
+     * **formGroupFilled**: if form is expandable, an icon if data in form are present will be shown
+     *  next to group label, add information text for screen reader here
      */
     assistiveText: {
       type: Object,
@@ -258,15 +283,54 @@ export default {
         optionAdded: 'option {label} added to selected list.',
         optionToRemoveSelected: 'option {label} from selected list marked for removal. Press delete or backspace to remove.',
         optionRemoved: 'option {label} removed.',
+        inputLangSwitchLabel: 'Switch {fieldlabel} input language',
+        translationsButtonDescription: 'show and edit translations for {fieldLabel} values',
+        fieldGroupLabel: 'form field group',
+        formGroupFilled: 'data present',
       }),
+    },
+    /**
+     * add text customization (and internationalization!) for the chips translate feature here
+     * **buttonText**: text displayed for the translations button triggering the pop-up
+     * **popUpHeaderText**: pop up header text
+     * **popUpDescription**: description displayed in the pop-up
+     * **popUpButtonCancelText**: button text for left pop up button
+     * **popUpButtonSubmitText**: button text used for the right pop-up button
+     * **popUpFieldEmptyMessage** message displayed if input field is left empty
+     */
+    chipsTranslationTexts: {
+      type: Object,
+      default: () => ({
+        buttonText: 'Translations',
+        popUpHeaderText: 'Translations for field {fieldLabel}',
+        popUpDescription: 'Edit translations for custom values and view translations for controlled vocabulary here.',
+        popUpButtonCancelText: 'Cancel',
+        popUpButtonSubmitText: 'Submit Changes',
+        popUpFieldEmptyMessage: 'Field can not be left empty',
+      }),
+      validator: (val) => {
+        const requiredKeys = ['buttonText', 'popUpHeaderText', 'popUpDescription', 'popUpButtonCancelText', 'popUpButtonSubmitText', 'popUpFieldEmptyMessage'];
+        const propKeys = Object.keys(val);
+        return requiredKeys.length === propKeys.length && !requiredKeys.some((key) => !propKeys.includes(key));
+      }
     },
   },
   emits: ['update:model-value', 'input-complete', 'fetch-autocomplete', 'form-mounted'],
   setup(props) {
+    /** SLOTS FORWARDING **/
+    /**
+     * filter out the ones that are used in this component (otherwise internally set html
+     *  elements will be overwritten!
+     */
+    const { forwardSlots } = useForwardSlots({
+      exclude: FILTER_FROM_FORMFIELDCREATOR_SLOT_NAMES,
+    });
+
     /** INTERNATIONALIZATION */
     const { getLangLabel, getI18nTerm } = useI18n(toRef(props, 'language'));
 
     return {
+      forwardSlots,
       getLangLabel,
       getI18nTerm,
     };
@@ -354,6 +418,7 @@ export default {
             type: fieldFormat && curr['x-attrs']?.field_type !== 'group'
               ? fieldFormat : 'full',
             data: [curr],
+            isFormGroup: curr['x-attrs']?.field_type === 'group',
           });
         }
         // return the updated array
@@ -417,15 +482,6 @@ export default {
         this.initializeValueObject();
       },
       immediate: true,
-    },
-    /**
-     * temporary watcher to inform user that the prop is deprecated
-     * @param val
-     */
-    fieldIsLoading(val) {
-      if (val) {
-        console.warn('Prop \'fieldIsLoading\' is deprecated and will be removed in the next major version - please use \'fieldLoadingId\' instead!');
-      }
     },
   },
   updated() {
@@ -592,14 +648,16 @@ export default {
         // insert at the correct level
         this.valueListInt[field.name].splice(index + 1, 0, newFieldValues);
       }
-
-      // set multiply params - this is needed to focus the new input element
-      // on updated() (can not do it here because elements not rendered yet)
-      this.multiplyParams = {
-        index: !index && index !== 0
-          ? this.valueListInt[field.name].length - 1 : index + 1,
-        name: field.name,
-      };
+      // focus handling for form groups is done in BaseFormGroupWrapper
+      if (field['x-attrs']?.field_type !== 'group') {
+        // set multiply params - this is needed to focus the new input element
+        // on updated() (can not do it here because elements not rendered yet)
+        this.multiplyParams = {
+          index: !index && index !== 0
+            ? this.valueListInt[field.name].length - 1 : index + 1,
+          name: field.name,
+        };
+      }
     },
     /**
      * remove multiplied field again
@@ -660,7 +718,7 @@ export default {
      * @param {number} index - element row index
      * @param {number} groupIndex - index of element within a row
      * @param {number?} [valueIndex=1] - index of element if field is repeatable
-     * @returns {{fieldGroupParams: ({readonly labelPropertyName: string, readonly identifierPropertyName: string, readonly validationTexts: Object, readonly renderHeaderAs: string, readonly fieldProps: Object, readonly clearable: boolean, readonly showErrorIcon: boolean, readonly dropDownLists: Object, readonly fieldIsLoading: string, readonly fieldsWithTabs: *[], readonly formStyle: Object, readonly formId: string, readonly availableLocales: *[], readonly language: string, readonly valueList: Object, readonly formFieldJson: Object}|null), showErrorIcon: boolean, labelPropertyName: string, clearable: boolean, validationTexts: (*|Object), dropDownList: *, fieldKey: string, autocompleteLoading: boolean, sortText: (string|string), language: string, label: (*|string), fieldValue: *, showLabel: boolean, identifierPropertyName: string, availableLocales: *[], field, secondaryDropdown: *, fieldProps: (any|{})}}
+     * @returns {{field: *, label: *, fieldProps: any|{}, showLabel, dropDownList: [], secondaryDropdown: [], language: string, availableLocales: *[], sortText, fieldKey: string, autocompleteLoading, fieldGroupParams: {readonly assistiveText: Object, readonly availableLocales: *[], readonly clearable: boolean, readonly dropDownLists: Object, readonly errorMessagesObject: Object, readonly fieldLoadingId: string, readonly fieldProps: Object, readonly fieldsWithTabs: *[], readonly formFieldJson: Object, readonly formId: string, readonly formStyle: Object, readonly identifierPropertyName: string, readonly labelPropertyName: string, readonly language: string, readonly modelValue: Object, readonly renderHeaderAs: string, readonly showErrorIcon: boolean, readonly validationTexts: Object}|null, clearable: boolean, showErrorIcon: boolean, validationTexts, identifierPropertyName: string, labelPropertyName: string, assistiveText, errorMessage, invalid}}
      */
     formFieldComponentProps(element, index, groupIndex, valueIndex = -1) {
       // get the element.name for easier access
@@ -675,9 +733,7 @@ export default {
       // check if field is repeatable
       if (fieldRepeatable) {
         let repeatableFieldProps;
-        if (element['x-attrs']?.field_type === 'group') {
-          repeatableFieldProps = singleFieldProps[valueIndex];
-        } else {
+        if (element['x-attrs'] && element['x-attrs'].field_type !== 'group') {
           // if yes get the field Props that are actually settable for each field individually
           // and present in the fieldProps object
           const existingIndividualFieldProps = Object.entries(singleFieldProps)
@@ -733,9 +789,11 @@ export default {
         secondaryDropdown: this.getDropDown([`${name}_secondary`], fieldKey),
         language: this.language,
         availableLocales: this.availableLocales,
+        localeLabels: this.localeLabels,
+        chipsTranslationTexts: this.chipsTranslationTexts,
         sortText: this.getI18nTerm('form.sort') || 'Sort',
         fieldKey: fieldKey,
-        autocompleteLoading: this.fieldIsLoading === name || this.fieldLoadingId === fieldKey ||  singleFieldProps.isLoading,
+        autocompleteLoading: this.fieldLoadingId === fieldKey ||  singleFieldProps.isLoading,
         // add component props to form fields creator props if list contains a field_type 'group'
         fieldGroupParams: this.cleanedAndSortedFormFieldList
           .some(field => field['x-attrs'] && field['x-attrs'].field_type === 'group')
@@ -892,325 +950,235 @@ export default {
     <div
       class="base-form__body">
       <!-- A FORM ROW -->
-      <div
-        v-for="({ rowId, type: rowType, data }, rowIndex) in formFieldListInt"
-        :key="`form-row-${formId}-${rowId}`"
-        :class="['base-form__form-row', `base-form__form-row--${rowType}`]">
-        <!-- A SINGLE PROPERTY IN THE FORM FIELDS DEFINITION -->
-        <template v-for="(field, index) in data">
-          <!-- FOR A SINGLE FORM FIELD - RENDER BASEFORMFIELDCREATOR COMPONENT -->
-          <BaseFormFieldCreator
-            v-if="!allowMultiply({ type: field.type, xAttrs: field['x-attrs'] })"
-            ref="baseFormField"
-            :key="`${field.name}_${rowId}_${field.fieldId}_${formId}`"
-            v-bind="formFieldComponentProps(field, index, rowIndex)"
-            v-model="valueListInt[field.name]"
-            :class="[
-              'base-form__input-field',
-              `base-form__input-field--${rowType}`,
-              // for BaseToogle add a top margin in height of label if it is in a row with other elements
-              { 'base-form__input-field--top-margin': field.type === 'boolean'
-                && data.some((rowField) => rowField.type !== 'boolean') },
-              { 'base-form__input-field--date-switch-spacing': fieldIsDateSwitch(field['x-attrs'])},
-            ]"
+      <template
+        v-for="({ rowId, type: rowType, data, isFormGroup }, rowIndex) in formFieldListInt"
+        :key="`form-row-${formId}-${rowId}`">
+        <!-- FORM GROUPS (NEED SEPARATE HANDLING DUE TO EXPANDABLE FEATURE) -->
+        <template
+          v-if="isFormGroup">
+          <BaseFormGroupWrapper
+            :ref="data[0].name"
+            v-model="valueListInt[data[0].name]"
+            :schema="data[0]"
+            :field-props="formFieldComponentProps(data[0], 0, rowIndex)"
             @fetch-autocomplete="fetchAutocomplete"
-            @input-complete="onInputComplete($event, field.name)">
-            <template #label-addition="{ fieldName, groupNames }">
-              <!-- @slot Slot to allow for additional elements on the right side of the label row <div> (e.g. language tabs))
-              @binding {string} field-name - the name of the displayed field (for time range fields there is a '-time' suffix added)
-              @binding {string[]} group-names - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names -->
-              <slot
-                name="label-addition"
-                :field-name="fieldName"
-                :group-names="groupNames" />
-            </template>
-            <template #pre-input-field="{ fieldName, groupNames }">
-              <!-- @slot slot to add elements within the form field but in a row before the actual input field. for an example see [BaseInput](BaseInput)
-              @binding {string} field-name - the name of the displayed field (for time range fields there is a '-time' suffix added)
-              @binding {string[]} group-names - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names -->
-              <slot
-                name="pre-input-field"
-                :field-name="fieldName"
-                :group-names="groupNames" />
-            </template>
+            @input-complete="onInputComplete"
+            @add-field-group="multiplyField"
+            @remove-field-group="removeField">
+            <!-- auto-render all slots provided by parent here -->
             <template
-              #input-field-addition-before="{ fieldName, groupNames }">
-              <!-- @slot Slot to allow for additional elements in the input field <div> (before <input>)
-              @binding {string} field-name - the name of the displayed field (for time range fields there is a '-time' suffix added)
-              @binding {string[]} group-names - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names -->
+              v-for="(_, slotName) in $slots"
+              :key="slotName"
+              #[slotName]="slotProps">
+              <!-- @slot all slots available in [BaseFormFieldCreator](BaseFormFieldCreator) are also available here.
+                @binding {number} index - additionally the index of the field is added if field is repeatable -->
               <slot
-                name="input-field-addition-before"
-                :field-name="fieldName"
-                :group-names="groupNames" />
+                :name="slotName"
+                v-bind="slotProps" />
             </template>
-            <template #input-field-inline-before="{ fieldName, groupNames }">
-              <!-- @slot to add elements directly inline before the input (contrary to `input-field-addition-before` this does not wrap. for an example see [BaseInput](BaseInput)
-              @binding {string} field-name - the name of the displayed field (for time range fields there is a '-time' suffix added)
-              @binding {string[]} group-names - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names -->
-              <slot
-                name="input-field-inline-before"
-                :field-name="fieldName"
-                :group-names="groupNames" />
-              <span
-                v-if="field['x-attrs'] && field['x-attrs'].text_before"
-                class="base-form__input-field__text-before">
-                {{ field['x-attrs'].text_before }}
-              </span>
-            </template>
-            <template #input-field-addition-after="{ fieldName, groupNames }">
-              <span
-                v-if="field['x-attrs'] && field['x-attrs'].text_after"
-                class="base-form__input-field__text-after">
-                {{ field['x-attrs'].text_after }}
-              </span>
-              <!-- @slot for adding elements after input
-              @binding {string} field-name - the name of the displayed field (for time range fields there is a '-time' suffix added)
-              @binding {string[]} group-names - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names -->
-              <slot
-                name="input-field-addition-after"
-                :field-name="fieldName"
-                :group-names="groupNames" />
-            </template>
-            <template #post-input-field="{ fieldName, groupNames }">
-              <!-- @slot for adding elements at the end covering the whole height
-              @binding {string} field-name - the name of the displayed field (for time range fields there is a '-time' suffix added)
-              @binding {string[]} group-names - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names -->
-              <slot
-                name="post-input-field"
-                :field-name="fieldName"
-                :group-names="groupNames" />
-            </template>
-            <template #error-icon>
-              <!-- @slot use a custom icon instead of standard error/warning icon -->
-              <slot name="error-icon" />
-            </template>
-            <template #remove-icon>
-              <!-- @slot use a custom icon instead of standard remove icon -->
-              <slot name="remove-icon" />
-            </template>
-            <template #below-input="{ fieldName, groupNames }">
-              <!-- @slot below-input slot added to e.g. add drop down
-              @binding {string} field-name - the name of the displayed field (for time range fields there is a '-time' suffix added)
-              @binding {string[]} group-names - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names -->
-              <slot
-                name="below-input"
-                :field-name="fieldName"
-                :group-names="groupNames" />
-            </template>
-            <template #drop-down-entry="{ option, fieldName, groupNames }">
-              <!-- @slot customize the form field drop down options
-                @binding {object} option - the option object
+          </BaseFormGroupWrapper>
+        </template>
+        <!-- ALL OTHER FORM FIELDS -->
+        <div
+          v-else
+          :class="['base-form__form-row', `base-form__form-row--${rowType}`]">
+          <!-- A SINGLE PROPERTY IN THE FORM FIELDS DEFINITION -->
+          <template v-for="(field, index) in data">
+            <!-- FOR A SINGLE FORM FIELD - RENDER BASEFORMFIELDCREATOR COMPONENT -->
+            <BaseFormFieldCreator
+              v-if="!allowMultiply({ type: field.type, xAttrs: field['x-attrs'] })"
+              ref="baseFormField"
+              :key="`${field.name}_${rowId}_${field.fieldId}_${formId}`"
+              v-bind="formFieldComponentProps(field, index, rowIndex)"
+              v-model="valueListInt[field.name]"
+              :class="[
+                'base-form__input-field',
+                `base-form__input-field--${rowType}`,
+                // for BaseToogle add a top margin in height of label if it is in a row with other elements
+                { 'base-form__input-field--top-margin': field.type === 'boolean'
+                  && data.some((rowField) => rowField.type !== 'boolean') },
+                { 'base-form__input-field--date-switch-spacing': fieldIsDateSwitch(field['x-attrs'])},
+              ]"
+              @fetch-autocomplete="fetchAutocomplete"
+              @input-complete="onInputComplete($event, field.name)">
+              <!-- auto-render all slots provided by parent here -->
+              <template
+                v-for="(_, slotName) in forwardSlots"
+                :key="slotName"
+                #[slotName]="slotProps">
+                <!-- @slot all slots available in [BaseFormFieldCreator](BaseFormFieldCreator) are also available here. -->
+                <slot
+                  :name="slotName"
+                  v-bind="slotProps" />
+              </template>
+              <template #input-field-inline-before="{ fieldName, groupNames }">
+                <!-- @slot to add elements directly inline before the input (contrary to `input-field-addition-before` this does not wrap. for an example see [BaseInput](BaseInput)
                 @binding {string} field-name - the name of the displayed field (for time range fields there is a '-time' suffix added)
                 @binding {string[]} group-names - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names -->
-              <slot
-                :field-name="fieldName"
-                :group-names="groupNames"
-                :option="option"
-                name="drop-down-entry" />
-            </template>
-          </BaseFormFieldCreator>
+                <slot
+                  name="input-field-inline-before"
+                  :field-name="fieldName"
+                  :group-names="groupNames" />
+                <span
+                  v-if="field['x-attrs'] && field['x-attrs'].text_before"
+                  class="base-form__input-field__text-before">
+                  {{ field['x-attrs'].text_before }}
+                </span>
+              </template>
+              <template #input-field-addition-after="{ fieldName, groupNames }">
+                <span
+                  v-if="field['x-attrs'] && field['x-attrs'].text_after"
+                  class="base-form__input-field__text-after">
+                  {{ field['x-attrs'].text_after }}
+                </span>
+                <!-- @slot for adding elements after input
+                @binding {string} field-name - the name of the displayed field (for time range fields there is a '-time' suffix added)
+                @binding {string[]} group-names - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names -->
+                <slot
+                  name="input-field-addition-after"
+                  :field-name="fieldName"
+                  :group-names="groupNames" />
+              </template>
+            </BaseFormFieldCreator>
 
-          <!-- FOR REPEATABLE FIELDS - ALLOW FOR MULTIPLE VALUES PER FIELD -->
-          <div
-            v-else-if="allowMultiply({ type: field.type, xAttrs: field['x-attrs'] })"
-            :key="`${field.name}_${field.fieldId}_${formId}_wrapper`"
-            :class="['base-form__input-field',
-                     `base-form__input-field--${rowType}`,
-                     { 'base-form__input-field--date-switch-spacing': fieldIsDateSwitch(field['x-attrs'])}]">
-            <!-- wrapper around form field group and remove button -->
+            <!-- FOR REPEATABLE FIELDS - ALLOW FOR MULTIPLE VALUES PER FIELD -->
             <div
-              v-for="(value, valueIndex) in valueListInt[field.name]"
-              :ref="field.name"
-              :key="`${field.name}_${index}_${valueIndex}_${formId}_wrapper`"
-              :class="[{ 'base-form__repeatable-field': multiplyButtonsInline(field) }]">
-              <BaseFormFieldCreator
-                :key="`${field.name}_${index}_${valueIndex}_${formId}`"
-                ref="baseFormField"
-                v-bind="formFieldComponentProps(field, index, rowIndex, valueIndex)"
-                v-model="valueListInt[field.name][valueIndex]"
-                :class="['base-form__input-component',
-                         { 'base-form__input-component--margin-bottom': !multiplyButtonsInline(field) }]"
-                @fetch-autocomplete="fetchAutocomplete"
-                @input-complete="onInputComplete(
-                  $event,
-                  field.name,
-                  valueIndex)">
-                <template #label-addition="{ fieldName, groupNames }">
-                  <!-- @slot Slot to allow for additional elements on the right side of the label row <div> (e.g. language tabs))
+              v-else-if="allowMultiply({ type: field.type, xAttrs: field['x-attrs'] })"
+              :key="`${field.name}_${field.fieldId}_${formId}_wrapper`"
+              :class="['base-form__input-field',
+                       `base-form__input-field--${rowType}`,
+                       { 'base-form__input-field--date-switch-spacing': fieldIsDateSwitch(field['x-attrs'])}]">
+              <!-- wrapper around form field group and remove button -->
+              <div
+                v-for="(value, valueIndex) in valueListInt[field.name]"
+                :ref="field.name"
+                :key="`${field.name}_${index}_${valueIndex}_${formId}_wrapper`"
+                :class="[{ 'base-form__repeatable-field': multiplyButtonsInline(field) }]">
+                <BaseFormFieldCreator
+                  :key="`${field.name}_${index}_${valueIndex}_${formId}`"
+                  ref="baseFormField"
+                  v-bind="formFieldComponentProps(field, index, rowIndex, valueIndex)"
+                  v-model="valueListInt[field.name][valueIndex]"
+                  :class="['base-form__input-component',
+                           { 'base-form__input-component--margin-bottom': !multiplyButtonsInline(field) }]"
+                  @fetch-autocomplete="fetchAutocomplete"
+                  @input-complete="onInputComplete(
+                    $event,
+                    field.name,
+                    valueIndex)">
+                  <!-- auto-render all slots provided by parent here -->
+                  <template
+                    v-for="(_, slotName) in forwardSlots"
+                    :key="slotName"
+                    #[slotName]="slotProps">
+                    <!-- @slot all slots available in [BaseFormFieldCreator](BaseFormFieldCreator) are also available here.
+                      @binding {number} index - additionally the index of the field is added if field is repeatable -->
+                    <slot
+                      :name="slotName"
+                      v-bind="slotProps"
+                      :index="valueIndex" />
+                  </template>
+                  <template #input-field-inline-before="{ fieldName, groupNames }">
+                    <span
+                      v-if="field['x-attrs'] && field['x-attrs'].text_before"
+                      class="base-form__input-field__text-before">
+                      {{ field['x-attrs'].text_before }}
+                    </span>
+                    <!-- @slot to add elements directly inline before the input (contrary to input-field-addition-before this does not wrap. for an example see [BaseInput](BaseInput)
                     @binding {string} field-name - the name of the displayed field (for time range fields there is a '-time' suffix added)
                     @binding {number} index - the array index of field values
                     @binding {string[]} group-names - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names -->
-                  <slot
-                    name="label-addition"
-                    :field-name="fieldName"
-                    :group-names="groupNames"
-                    :index="valueIndex" />
-                </template>
-                <template #pre-input-field="{ fieldName, groupNames }">
-                  <!-- @slot slot to add elements within the form field but in a row before the actual input field. for an example see [BaseInput](BaseInput)
-                  @binding {string} field-name - the name of the displayed field (for time range fields there is a '-time' suffix added)
-                  @binding {number} index - the array index of field values
-                  @binding {string[]} group-names - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names -->
-                  <slot
-                    name="pre-input-field"
-                    :field-name="fieldName"
-                    :group-names="groupNames"
-                    :index="valueIndex" />
-                </template>
-                <template
-                  #input-field-addition-before="{ fieldName, groupNames }">
-                  <!-- @slot Slot to allow for additional elements in the input field \<div\>
-                    (before \<input\>)
-                  @binding {string} field-name - the name of the displayed field (for time range fields there is a '-time' suffix added)
-                  @binding {number} index - the array index of field values
-                  @binding {string[]} group-names - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names -->
-                  <slot
-                    name="input-field-addition-before"
-                    :field-name="fieldName"
-                    :group-names="groupNames"
-                    :index="valueIndex" />
-                </template>
-                <template #input-field-inline-before="{ fieldName, groupNames }">
-                  <span
-                    v-if="field['x-attrs'] && field['x-attrs'].text_before"
-                    class="base-form__input-field__text-before">
-                    {{ field['x-attrs'].text_before }}
-                  </span>
-                  <!-- @slot to add elements directly inline before the input (contrary to input-field-addition-before this does not wrap. for an example see [BaseInput](BaseInput)
-                  @binding {string} field-name - the name of the displayed field (for time range fields there is a '-time' suffix added)
-                  @binding {number} index - the array index of field values
-                  @binding {string[]} group-names - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names -->
-                  <slot
-                    name="input-field-inline-before"
-                    :field-name="fieldName"
-                    :group-names="groupNames"
-                    :index="valueIndex" />
-                </template>
-                <template #input-field-addition-after="{ fieldName, groupNames }">
-                  <span
-                    v-if="field['x-attrs'] && field['x-attrs'].text_after"
-                    class="base-form__input-field__text-after">
-                    {{ field['x-attrs'].text_after }}
-                  </span>
-                  <!-- @slot for adding elements after input
-                  @binding {string} field-name - the name of the displayed field (for time range fields there is a '-time' suffix added)
-                  @binding {number} index - the array index of field values
-                  @binding {string[]} group-names - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names -->
-                  <slot
-                    name="input-field-addition-after"
-                    :field-name="fieldName"
-                    :group-names="groupNames"
-                    :index="valueIndex" />
-                </template>
-                <template #post-input-field="{ fieldName, groupNames }">
-                  <!-- @slot for adding elements at the end covering the whole height
-                  @binding {string} field-name - the name of the displayed field (for time range fields there is a '-time' suffix added)
-                  @binding {number} index - the array index of field values
-                  @binding {string[]} group-names - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names -->
-                  <slot
-                    name="post-input-field"
-                    :field-name="fieldName"
-                    :group-names="groupNames"
-                    :index="valueIndex" />
-                </template>
-                <template #error-icon>
-                  <!-- @slot use a custom icon instead of standard error/warning icon -->
-                  <slot name="error-icon" />
-                </template>
-                <template #remove-icon>
-                  <!-- @slot use a custom icon instead of standard remove icon -->
-                  <slot name="remove-icon" />
-                </template>
-                <template #below-input="{ fieldName, groupNames }">
-                  <!-- @slot below-input slot added to e.g. add drop down
-                  @binding {string} field-name - the name of the displayed field (for time range fields there is a '-time' suffix added)
-                  @binding {number} index - the array index of field values
-                  @binding {string[]} group-names - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names -->
-                  <slot
-                    name="below-input"
-                    :field-name="fieldName"
-                    :group-names="groupNames"
-                    :index="valueIndex" />
-                </template>
-                <template #drop-down-entry="{ option, fieldName, groupNames }">
-                  <!-- @slot customize the form field drop down options
-                    @binding {object} option - the option object
+                    <slot
+                      name="input-field-inline-before"
+                      :field-name="fieldName"
+                      :group-names="groupNames"
+                      :index="valueIndex" />
+                  </template>
+                  <template #input-field-addition-after="{ fieldName, groupNames }">
+                    <span
+                      v-if="field['x-attrs'] && field['x-attrs'].text_after"
+                      class="base-form__input-field__text-after">
+                      {{ field['x-attrs'].text_after }}
+                    </span>
+                    <!-- @slot for adding elements after input
                     @binding {string} field-name - the name of the displayed field (for time range fields there is a '-time' suffix added)
+                    @binding {number} index - the array index of field values
                     @binding {string[]} group-names - in case the slot is for a subform (form group) field, `groupNames` contains the parent field groups names -->
-                  <slot
-                    :field-name="fieldName"
-                    :group-names="groupNames"
-                    :option="option"
-                    name="drop-down-entry" />
-                </template>
-              </BaseFormFieldCreator>
+                    <slot
+                      name="input-field-addition-after"
+                      :field-name="fieldName"
+                      :group-names="groupNames"
+                      :index="valueIndex" />
+                  </template>
+                </BaseFormFieldCreator>
 
-              <!-- INLINE MULTIPLY FOR TEXT AND DATE FIELDS -->
-              <template
-                v-if="multiplyButtonsInline(field)">
-                <div
-                  ref="multiplyButtons"
-                  class="base-form__inline-buttons">
+                <!-- INLINE MULTIPLY FOR TEXT AND DATE FIELDS -->
+                <template
+                  v-if="multiplyButtonsInline(field)">
+                  <div
+                    ref="multiplyButtons"
+                    class="base-form__inline-buttons">
+                    <BaseButton
+                      v-if="valueListInt[field.name].length > 1
+                        || checkFieldContent(field.name, 0)"
+                      :icon-title="valueListInt[field.name].length === 1
+                        ? getI18nTerm('form.clearField') || 'Clear'
+                        : getI18nTerm('form.removeField', -1, { fieldType: getFieldName(field) })"
+                      :has-background-color="false"
+                      text=""
+                      button-style="single"
+                      icon="remove"
+                      icon-size="large"
+                      class="base-form__inline-button"
+                      @clicked="removeField(field, valueIndex)" />
+                    <BaseButton
+                      :icon-title="valueIndex !== (valueListInt[field.name].length - 1)
+                        ? getI18nTerm('form.addGroupBelow', -1, {
+                          fieldType: getFieldName(field),
+                        }) : getI18nTerm('form.addGroup', -1, {
+                          fieldType: getFieldName(field),
+                        })"
+                      :has-background-color="false"
+                      text=""
+                      button-style="single"
+                      icon="plus"
+                      icon-size="large"
+                      class="base-form__inline-button"
+                      @clicked="multiplyField(field, valueIndex)" />
+                  </div>
+                </template>
+
+                <!-- MULTIPLY FOR MULTILINE FIELDS -->
+                <div class="base-form__multiply-buttons">
+                  <!-- if there is field content show a 'remove all content' button -->
                   <BaseButton
-                    v-if="valueListInt[field.name].length > 1
-                      || checkFieldContent(field.name, 0)"
-                    :icon-title="valueListInt[field.name].length === 1
+                    v-if="!multiplyButtonsInline(field) && (valueListInt[field.name].length > 1
+                      || checkFieldContent(field.name, 0))"
+                    :text="valueListInt[field.name].length === 1
                       ? getI18nTerm('form.clearField') || 'Clear'
                       : getI18nTerm('form.removeField', -1, { fieldType: getFieldName(field) })"
                     :has-background-color="false"
-                    text=""
-                    button-style="single"
+                    icon-position="right"
                     icon="remove"
-                    icon-size="large"
-                    class="base-form__inline-button"
+                    :class="['base-form__multiply-button', 'base-form__multiply-button--remove']"
                     @clicked="removeField(field, valueIndex)" />
+                  <!-- multiply button -->
                   <BaseButton
-                    :icon-title="valueIndex !== (valueListInt[field.name].length - 1)
-                      ? getI18nTerm('form.addGroupBelow', -1, {
-                        fieldType: getFieldName(field),
-                      }) : getI18nTerm('form.addGroup', -1, {
-                        fieldType: getFieldName(field),
-                      })"
+                    v-if="!multiplyButtonsInline(field)"
+                    :text="getI18nTerm('form.addGroup', -1, {
+                      fieldType: getFieldName(field),
+                    })"
                     :has-background-color="false"
-                    text=""
-                    button-style="single"
+                    icon-position="right"
                     icon="plus"
-                    icon-size="large"
-                    class="base-form__inline-button"
+                    class="base-form__multiply-button"
                     @clicked="multiplyField(field, valueIndex)" />
                 </div>
-              </template>
-
-              <!-- MULTIPLY FOR MULTILINE FIELDS AND FIELD GROUPS -->
-              <div class="base-form__multiply-buttons">
-                <!-- if there is field content show a 'remove all content' button -->
-                <BaseButton
-                  v-if="!multiplyButtonsInline(field) && (valueListInt[field.name].length > 1
-                    || checkFieldContent(field.name, 0))"
-                  :text="valueListInt[field.name].length === 1
-                    ? getI18nTerm('form.clearField') || 'Clear'
-                    : getI18nTerm('form.removeField', -1, { fieldType: getFieldName(field) })"
-                  :has-background-color="false"
-                  icon-position="right"
-                  icon="remove"
-                  :class="['base-form__multiply-button', 'base-form__multiply-button--remove']"
-                  @clicked="removeField(field, valueIndex)" />
-                <!-- multiply button -->
-                <BaseButton
-                  v-if="!multiplyButtonsInline(field)"
-                  :text="getI18nTerm('form.addGroup', -1, {
-                    fieldType: getFieldName(field),
-                  })"
-                  :has-background-color="false"
-                  icon-position="right"
-                  icon="plus"
-                  class="base-form__multiply-button"
-                  @clicked="multiplyField(field, valueIndex)" />
               </div>
             </div>
-          </div>
-        </template>
-      </div>
+          </template>
+        </div>
+      </template>
     </div>
   </div>
 </template>
@@ -1227,6 +1195,7 @@ export default {
       color: $font-color-second;
     }
 
+    // please note that this class is used in BaseFormFieldCreator
     .base-form__body {
       background-color: white;
       display: flex;
